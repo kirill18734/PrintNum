@@ -182,13 +182,13 @@ export default function PreviewPaper({
   });
 
   useEffect(() => {
-    const isAutoPrintQr = mode === "autoprint" && showBarcode;
-    const codeType = isAutoPrintQr
-      ? "qr"
+    const isAutoPrintDataMatrix = mode === "autoprint" && showBarcode;
+    const codeType = isAutoPrintDataMatrix
+      ? "datamatrix"
       : mode === "create" && contentType !== "text"
         ? contentType
         : null;
-    const codeContent = isAutoPrintQr ? "123" : content;
+    const codeContent = isAutoPrintDataMatrix ? "123" : content;
 
     if (!codeType || !codeContent.trim()) {
       setGeneratedCode({ svg: null, error: null, loading: false });
@@ -247,7 +247,7 @@ export default function PreviewPaper({
       {mode === "autoprint" && showBarcode && generatedCode.svg && (
         <img
           src={`data:image/svg+xml,${encodeURIComponent(generatedCode.svg)}`}
-          alt="QR-код товара"
+          alt="Data Matrix товара"
           className={`absolute top-1 right-1 z-20 block bg-white object-contain ${isExpandActive ? "size-5 p-0.5" : "size-8 p-0.5"}`}
         />
       )}
@@ -332,7 +332,7 @@ export default function PreviewPaper({
       {mode === "autoprint" && showBarcode && generatedCode.svg && (
         <img
           src={`data:image/svg+xml,${encodeURIComponent(generatedCode.svg)}`}
-          alt="QR-код товара"
+          alt="Data Matrix товара"
           className="absolute top-1 right-1 z-20 block size-5 bg-white p-0.5 object-contain"
         />
       )}
