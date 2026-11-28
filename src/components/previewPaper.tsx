@@ -22,6 +22,7 @@ interface PreviewPaperProps {
   showCodeText?: boolean;
   textInputMode?: TextInputMode;
   sequenceValue?: string;
+  previewText?: string;
   background?: string;
 }
 
@@ -35,6 +36,7 @@ interface FittedTextProps {
   children: string;
   className?: string;
   fontFamilyKey?: string;
+  idNum?: boolean;
 }
 
 /** Подбирает максимальный размер шрифта, при котором строка целиком помещается в доступную область. */
@@ -42,6 +44,7 @@ function FittedText({
   children,
   className = "",
   fontFamilyKey = "",
+  idNum = false,
 }: FittedTextProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
@@ -91,6 +94,11 @@ function FittedText({
         }}
       >
         {children}
+        {idNum && (
+          <span className="absolute left-full top-1/2 ml-1 -translate-y-1/2 whitespace-nowrap text-[50%] font-normal">
+            −47
+          </span>
+        )}
       </span>
     </div>
   );
@@ -111,6 +119,7 @@ export default function PreviewPaper({
   showCodeText = false,
   textInputMode = "single",
   sequenceValue = "",
+  previewText = "123",
   background = "Без фона",
   opacity,
 }: PreviewPaperProps) {
@@ -188,7 +197,7 @@ export default function PreviewPaper({
       : mode === "create" && contentType !== "text"
         ? contentType
         : null;
-    const codeContent = isAutoPrintDataMatrix ? "123" : content;
+    const codeContent = isAutoPrintDataMatrix ? previewText : content;
 
     if (!codeType || !codeContent.trim()) {
       setGeneratedCode({ svg: null, error: null, loading: false });
@@ -219,7 +228,7 @@ export default function PreviewPaper({
     return () => {
       cancelled = true;
     };
-  }, [mode, content, contentType, showBarcode]);
+  }, [mode, content, contentType, showBarcode, previewText]);
 
   const backgroundLayer = backgroundImage && (
     <div
@@ -244,53 +253,31 @@ export default function PreviewPaper({
     >
       {backgroundLayer}
 
-      {mode === "autoprint" && showBarcode && generatedCode.svg && (
-        <img
-          src={`data:image/svg+xml,${encodeURIComponent(generatedCode.svg)}`}
-          alt="Data Matrix товара"
-          className={`absolute top-1 right-1 z-20 block bg-white object-contain ${isExpandActive ? "size-5 p-0.5" : "size-8 p-0.5"}`}
-        />
-      )}
-
-      <div className="relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0">
-        {isExpandActive && (
-          <div className="flex justify-start items-center w-full h-[0.5rem] shrink-0">
-            <span className="text-[0.6rem]">{expandNumber}−</span>
+      <div className="relative z-10 flex flex-col w-full flex-1 min-h-0">
+        {mode === "autoprint" && (isExpandActive || showBarcode) && (
+          <div className={`flex w-full shrink-0 items-center justify-between ${showBarcode ? (isExpandActive ? "h-5" : "h-8") : "h-[0.5rem]"}`}>
+            {isExpandActive ? (
+              <span className="text-[0.6rem]">{expandNumber}−</span>
+            ) : <span />}
+            {showBarcode && generatedCode.svg && (
+              <img
+                src={`data:image/svg+xml,${encodeURIComponent(generatedCode.svg)}`}
+                alt="Data Matrix товара"
+                className={`block bg-white object-contain ${isExpandActive ? "size-5 p-0.5" : "size-8 p-0.5"}`}
+              />
+            )}
           </div>
         )}
 
         {mode === "autoprint" ? (
-          <div className="flex flex-1 min-h-0 w-full items-center justify-start gap-1">
-            <div
-              className="flex min-w-0 items-center justify-center leading-none"
-              style={{
-                width: showBarcode
-                  ? isExpandActive
-                    ? "calc(100% - 1.75rem)"
-                    : "calc(100% - 2.5rem)"
-                  : "100%",
-                fontSize: showBarcode
-                  ? isExpandActive
-                    ? "1.25rem"
-                    : "3.75rem"
-                  : isExpandActive
-                    ? "2.25rem"
-                    : "3.75rem",
-              }}
+          <div className="flex flex-1 min-h-0 w-full items-center justify-center overflow-hidden">
+            <FittedText
+              fontFamilyKey={font}
+              idNum={idNum}
+              className={`${endLine ? "underline decoration-3" : ""} ${bold ? "font-bold" : "font-medium"}`}
             >
-              <span
-                className={`relative inline-block ${showBarcode ? (isExpandActive ? "text-xl" : "text-6xl") : isExpandActive ? "text-4xl" : "text-6xl"}
-                  ${endLine ? "underline decoration-3" : ""}
-                  ${bold ? "font-bold" : ""}`}
-              >
-                123{!endLine && "."}
-                {idNum && (
-                  <span className="absolute left-full top-1/2 ml-1 -translate-y-1/2 whitespace-nowrap text-[50%] font-normal">
-                    −47
-                  </span>
-                )}
-              </span>
-            </div>
+              {previewText + (endLine ? "" : ".")}
+            </FittedText>
           </div>
         ) : contentType === "text" ? (
           <div className="flex flex-1 min-h-0 w-full items-center justify-center overflow-hidden select-none">
@@ -346,39 +333,30 @@ export default function PreviewPaper({
     >
       {backgroundLayer}
 
-      {mode === "autoprint" && showBarcode && generatedCode.svg && (
-        <img
-          src={`data:image/svg+xml,${encodeURIComponent(generatedCode.svg)}`}
-          alt="Data Matrix товара"
-          className="absolute top-1 right-1 z-20 block size-5 bg-white p-0.5 object-contain"
-        />
-      )}
-
-      <div className="relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0">
-        <div className="flex justify-start items-center w-full h-[0.5rem] shrink-0">
-          <span className="text-[0.6rem]">{expandNumber}−</span>
-        </div>
-
-        <div className="flex flex-1 min-h-0 w-full items-center justify-start gap-1">
-          <div
-            className="flex min-w-0 items-center justify-center leading-none"
-            style={{
-              width: showBarcode ? "calc(100% - 1.75rem)" : "100%",
-              fontSize: showBarcode ? "0.875rem" : "2.25rem",
-            }}
-          >
-            <span
-              className={`relative inline-block ${showBarcode ? "text-sm" : "text-4xl"} font-bold
-                ${endLine ? "underline decoration-3" : ""}`}
-            >
-              123{!endLine && "."}
-              {idNum && (
-                <span className="absolute left-full top-1/2 ml-1 -translate-y-1/2 whitespace-nowrap text-[50%] font-normal">
-                  −47
-                </span>
-              )}
-            </span>
+      <div className="relative z-10 flex flex-col w-full flex-1 min-h-0">
+        {(isExpandActive || showBarcode) && (
+          <div className={`flex w-full shrink-0 items-center justify-between ${showBarcode ? "h-5" : "h-[0.5rem]"}`}>
+            {isExpandActive ? (
+              <span className="text-[0.6rem]">{expandNumber}−</span>
+            ) : <span />}
+            {showBarcode && generatedCode.svg && (
+              <img
+                src={`data:image/svg+xml,${encodeURIComponent(generatedCode.svg)}`}
+                alt="Data Matrix товара"
+                className="block size-5 bg-white p-0.5 object-contain"
+              />
+            )}
           </div>
+        )}
+
+        <div className="flex flex-1 min-h-0 w-full items-center justify-center overflow-hidden">
+          <FittedText
+            fontFamilyKey={font}
+            idNum={idNum}
+            className={`${endLine ? "underline decoration-3" : ""} font-bold`}
+          >
+            {previewText + (endLine ? "" : ".")}
+          </FittedText>
         </div>
       </div>
     </div>
