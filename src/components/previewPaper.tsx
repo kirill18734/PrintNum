@@ -248,13 +248,13 @@ export default function PreviewPaper({
         <img
           src={`data:image/svg+xml,${encodeURIComponent(generatedCode.svg)}`}
           alt="Data Matrix товара"
-          className={`absolute top-1 right-1 z-20 block bg-white object-contain ${isExpandActive ? "size-5 p-0.5" : "size-8 p-0.5"}`}
+          className={`absolute bottom-1 right-1 z-20 block bg-white object-contain ${isExpandActive ? "size-5 p-0.5" : "size-8 p-0.5"}`}
         />
       )}
 
       <div
         className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${
-          showBarcode ? (isExpandActive ? "pt-7" : "pt-9") : ""
+          showBarcode ? (isExpandActive ? "pb-7" : "pb-10") : ""
         }`}
       >
         {idNum && (
@@ -333,11 +333,11 @@ export default function PreviewPaper({
         <img
           src={`data:image/svg+xml,${encodeURIComponent(generatedCode.svg)}`}
           alt="Data Matrix товара"
-          className="absolute top-1 right-1 z-20 block size-5 bg-white p-0.5 object-contain"
+          className="absolute bottom-1 right-1 z-20 block size-5 bg-white p-0.5 object-contain"
         />
       )}
 
-      <div className="relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 pt-7">
+      <div className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${showBarcode ? "pb-7" : ""}`}>
         <div className="flex justify-start items-center w-full h-[0.5rem] shrink-0">
           <span className="text-[0.6rem]">{expandNumber}−</span>
         </div>
