@@ -22,7 +22,6 @@ interface PreviewPaperProps {
   showCodeText?: boolean;
   textInputMode?: TextInputMode;
   sequenceValue?: string;
-  previewText?: string;
   background?: string;
 }
 
@@ -36,7 +35,6 @@ interface FittedTextProps {
   children: string;
   className?: string;
   fontFamilyKey?: string;
-  idNum?: boolean;
 }
 
 /** Подбирает максимальный размер шрифта, при котором строка целиком помещается в доступную область. */
@@ -44,7 +42,6 @@ function FittedText({
   children,
   className = "",
   fontFamilyKey = "",
-  idNum = false,
 }: FittedTextProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
@@ -83,18 +80,17 @@ function FittedText({
   }, [children, fontFamilyKey]);
 
   return (
-    <div ref={containerRef} className="flex h-full min-h-0 w-full min-w-0 items-center justify-center overflow-visible">
+    <div ref={containerRef} className="h-full min-h-0 w-full min-w-0">
       <span
         ref={textRef}
-        className={`relative inline-block whitespace-nowrap leading-none ${className}`}
-        style={{ fontSize: `${fontSize}px`, textAlign: "center" }}
+        className={`block h-full w-full whitespace-nowrap leading-none ${className}`}
+        style={{
+          alignContent: "center",
+          fontSize: `${fontSize}px`,
+          textAlign: "center",
+        }}
       >
         {children}
-        {idNum && (
-          <span className="absolute left-full top-1/2 ml-1 -translate-y-1/2 whitespace-nowrap text-[50%] font-normal">
-            −47
-          </span>
-        )}
       </span>
     </div>
   );
@@ -115,7 +111,6 @@ export default function PreviewPaper({
   showCodeText = false,
   textInputMode = "single",
   sequenceValue = "",
-  previewText = "123",
   background = "Без фона",
   opacity,
 }: PreviewPaperProps) {
@@ -193,7 +188,7 @@ export default function PreviewPaper({
       : mode === "create" && contentType !== "text"
         ? contentType
         : null;
-    const codeContent = isAutoPrintDataMatrix ? previewText : content;
+    const codeContent = isAutoPrintDataMatrix ? "123" : content;
 
     if (!codeType || !codeContent.trim()) {
       setGeneratedCode({ svg: null, error: null, loading: false });
@@ -224,7 +219,7 @@ export default function PreviewPaper({
     return () => {
       cancelled = true;
     };
-  }, [mode, content, contentType, showBarcode, previewText]);
+  }, [mode, content, contentType, showBarcode]);
 
   const backgroundLayer = backgroundImage && (
     <div
@@ -265,24 +260,36 @@ export default function PreviewPaper({
         )}
 
         {mode === "autoprint" ? (
-          <div className="flex flex-1 min-h-0 w-full items-center justify-start overflow-hidden">
+          <div className="flex flex-1 min-h-0 w-full items-center justify-start gap-1">
             <div
-              className="flex h-full min-h-0 min-w-0 items-center justify-center"
+              className="flex min-w-0 items-center justify-center leading-none"
               style={{
                 width: showBarcode
                   ? isExpandActive
                     ? "calc(100% - 1.75rem)"
                     : "calc(100% - 2.5rem)"
                   : "100%",
+                fontSize: showBarcode
+                  ? isExpandActive
+                    ? "1.25rem"
+                    : "3.75rem"
+                  : isExpandActive
+                    ? "2.25rem"
+                    : "3.75rem",
               }}
             >
-              <FittedText
-                fontFamilyKey={font}
-                idNum={idNum}
-                className={`${endLine ? "underline decoration-3" : ""} ${bold ? "font-bold" : "font-medium"}`}
+              <span
+                className={`relative inline-block ${showBarcode ? (isExpandActive ? "text-xl" : "text-6xl") : isExpandActive ? "text-4xl" : "text-6xl"}
+                  ${endLine ? "underline decoration-3" : ""}
+                  ${bold ? "font-bold" : ""}`}
               >
-                {previewText + (endLine ? "" : ".")}
-              </FittedText>
+                123{!endLine && "."}
+                {idNum && (
+                  <span className="absolute left-full top-1/2 ml-1 -translate-y-1/2 whitespace-nowrap text-[50%] font-normal">
+                    −47
+                  </span>
+                )}
+              </span>
             </div>
           </div>
         ) : contentType === "text" ? (
@@ -352,18 +359,25 @@ export default function PreviewPaper({
           <span className="text-[0.6rem]">{expandNumber}−</span>
         </div>
 
-        <div className="flex flex-1 min-h-0 w-full items-center justify-start overflow-hidden">
+        <div className="flex flex-1 min-h-0 w-full items-center justify-start gap-1">
           <div
-            className="flex h-full min-h-0 min-w-0 items-center justify-center"
-            style={{ width: showBarcode ? "calc(100% - 1.75rem)" : "100%" }}
+            className="flex min-w-0 items-center justify-center leading-none"
+            style={{
+              width: showBarcode ? "calc(100% - 1.75rem)" : "100%",
+              fontSize: showBarcode ? "0.875rem" : "2.25rem",
+            }}
           >
-            <FittedText
-              fontFamilyKey={font}
-              idNum={idNum}
-              className={`font-bold ${endLine ? "underline decoration-3" : ""}`}
+            <span
+              className={`relative inline-block ${showBarcode ? "text-sm" : "text-4xl"} font-bold
+                ${endLine ? "underline decoration-3" : ""}`}
             >
-              {previewText + (endLine ? "" : ".")}
-            </FittedText>
+              123{!endLine && "."}
+              {idNum && (
+                <span className="absolute left-full top-1/2 ml-1 -translate-y-1/2 whitespace-nowrap text-[50%] font-normal">
+                  −47
+                </span>
+              )}
+            </span>
           </div>
         </div>
       </div>
