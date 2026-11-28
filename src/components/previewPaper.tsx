@@ -260,7 +260,7 @@ export default function PreviewPaper({
         )}
 
         {mode === "autoprint" ? (
-          <div className="flex flex-1 min-h-0 w-full items-center justify-center gap-1">
+          <div className="flex flex-1 min-h-0 w-full items-center justify-start gap-1">
             <div
               className="flex min-w-0 items-center justify-center leading-none"
               style={{
@@ -347,7 +347,7 @@ export default function PreviewPaper({
           <span className="text-[0.6rem]">{expandNumber}−</span>
         </div>
 
-        <div className="flex flex-1 min-h-0 w-full items-center justify-center gap-1">
+        <div className="flex flex-1 min-h-0 w-full items-center justify-start gap-1">
           <div
             className="flex min-w-0 items-center justify-center leading-none"
             style={{
