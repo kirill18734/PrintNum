@@ -287,9 +287,13 @@ def print_text(text, barcode=None, on_prepared=None):
 
             if data_matrix_enabled:
                 code_area = draw_data_matrix(hdc, barcode.strip(), sizes)
-                text_sizes["height_px"] = (
-                    code_area["y"] - sizes["margin_y"]
+                # Основной текст занимает всю доступную высоту,
+                # но располагается только слева от Data Matrix.
+                text_sizes["text_area_left"] = sizes["margin_x"]
+                text_sizes["text_area_width"] = (
+                    code_area["x"] - sizes["margin_x"] * 2
                 )
+                text_sizes["max_allowed_w"] = text_sizes["text_area_width"]
 
             y_start_center = sizes["margin_y"]
 
