@@ -1,6 +1,6 @@
 import win32ui
 import win32con
-import qrcode
+from pystrich.datamatrix import DataMatrixData, DataMatrixEncoder
 from PIL import Image, ImageWin
 
 from app.config import load_config
@@ -110,23 +110,14 @@ def draw_header(
         hdc.SelectObject(previous_font)
 
 
-def draw_qr_code(hdc, barcode, sizes):
-    """Генерирует QR с обязательной тихой зоной и рисует его справа сверху."""
+def draw_data_matrix(hdc, barcode, sizes):
+    """Генерирует Data Matrix ECC 200 и рисует его справа сверху."""
 
-    qr = qrcode.QRCode(
-        error_correction=qrcode.constants.ERROR_CORRECT_M,
-        box_size=1,
-        border=4,
-    )
-    qr.add_data(barcode)
-    qr.make(fit=True)
+    payload = DataMatrixData(barcode, auto_encoding=True)
+    encoder = DataMatrixEncoder(payload, quiet_zone=2)
+    image = encoder.get_pilimage(cellsize=1).convert("RGB")
 
-    image = qr.make_image(
-        fill_color="black",
-        back_color="white",
-    ).convert("RGB")
-
-    # Немного увеличиваем QR, сохраняя его в пределах этикетки.
+    # Сохраняем чёткие границы модулей и увеличиваем код в пределах этикетки.
     max_size = min(
         int(sizes["height_px"] * 0.80),
         int(sizes["width_px"] * 0.40),
@@ -135,7 +126,7 @@ def draw_qr_code(hdc, barcode, sizes):
 
     if module_pixels < 2:
         raise ValueError(
-            "Содержимое barcode слишком длинное для надёжной печати QR-кода"
+            "Содержимое barcode слишком длинное для надёжной печати Data Matrix"
         )
 
     side = image.width * module_pixels
@@ -156,7 +147,6 @@ def draw_qr_code(hdc, barcode, sizes):
         "x": x,
         "width": side,
     }
-
 
 
 def draw_main_text(
@@ -287,17 +277,17 @@ def print_text(text, barcode=None, on_prepared=None):
             )
 
             text_sizes = sizes.copy()
-            qr_enabled = (
+            data_matrix_enabled = (
                 config.get("showBarcode", False)
                 and isinstance(barcode, str)
                 and bool(barcode.strip())
             )
 
-            if qr_enabled:
-                qr_area = draw_qr_code(hdc, barcode.strip(), sizes)
+            if data_matrix_enabled:
+                code_area = draw_data_matrix(hdc, barcode.strip(), sizes)
                 text_sizes["text_area_left"] = sizes["margin_x"]
                 text_sizes["text_area_width"] = (
-                    qr_area["x"] - sizes["margin_x"] * 2
+                    code_area["x"] - sizes["margin_x"] * 2
                 )
                 text_sizes["max_allowed_w"] = text_sizes["text_area_width"]
 
@@ -309,11 +299,11 @@ def print_text(text, barcode=None, on_prepared=None):
                     text=data["header_text"],
                     sizes=sizes,
                     force_left=(
-                        True if qr_enabled else data["force_left_header"]
+                        True if data_matrix_enabled else data["force_left_header"]
                     ),
                     font_name=font_name,
                     max_width=(
-                        text_sizes["max_allowed_w"] if qr_enabled else None
+                        text_sizes["max_allowed_w"] if data_matrix_enabled else None
                     ),
                 )
 
