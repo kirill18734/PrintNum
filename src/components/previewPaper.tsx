@@ -269,6 +269,13 @@ export default function PreviewPaper({
                     ? "calc(100% - 1.75rem)"
                     : "calc(100% - 2.5rem)"
                   : "100%",
+                fontSize: showBarcode
+                  ? isExpandActive
+                    ? "1.25rem"
+                    : "3.75rem"
+                  : isExpandActive
+                    ? "2.25rem"
+                    : "3.75rem",
               }}
             >
               <span
@@ -357,6 +364,7 @@ export default function PreviewPaper({
             className="flex min-w-0 items-center justify-center leading-none"
             style={{
               width: showBarcode ? "calc(100% - 1.75rem)" : "100%",
+              fontSize: showBarcode ? "0.875rem" : "2.25rem",
             }}
           >
             <span
