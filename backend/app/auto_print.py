@@ -73,7 +73,7 @@ def prepare_label_data(text, config):
 def draw_header(
     hdc, text, sizes, force_left, font_name="Arial", max_width=None
 ):
-    """Рисует верхний колонтитул, при необходимости уменьшая его под QR."""
+    """Рисует верхний колонтитул, при необходимости уменьшая его под Data Matrix."""
 
     font_height = max(1, int(sizes["height_px"] * 0.20))
 
