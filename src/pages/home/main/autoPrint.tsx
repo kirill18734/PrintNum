@@ -113,7 +113,6 @@ export default function AutoPrint({
           />
 
           <PreviewPaper
-            previewText={printJobs[0]?.text?.trim() || "123"}
             idNum={idNum}
             font={previewFont ?? font}
             endLine={endLine}
