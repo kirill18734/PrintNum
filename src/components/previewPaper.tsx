@@ -279,17 +279,17 @@ export default function PreviewPaper({
               }}
             >
               <span
-                className={`${showBarcode ? (isExpandActive ? "text-xl" : "text-6xl") : isExpandActive ? "text-4xl" : "text-6xl"}
+                className={`relative inline-block ${showBarcode ? (isExpandActive ? "text-xl" : "text-6xl") : isExpandActive ? "text-4xl" : "text-6xl"}
                   ${endLine ? "underline decoration-3" : ""}
                   ${bold ? "font-bold" : ""}`}
               >
                 123{!endLine && "."}
+                {idNum && (
+                  <span className="absolute left-full top-1/2 ml-1 -translate-y-1/2 whitespace-nowrap text-[50%] font-normal">
+                    −47
+                  </span>
+                )}
               </span>
-              {idNum && (
-                <span className="ml-1 align-middle text-[50%] font-normal">
-                  −47
-                </span>
-              )}
             </div>
           </div>
         ) : contentType === "text" ? (
@@ -368,16 +368,16 @@ export default function PreviewPaper({
             }}
           >
             <span
-              className={`${showBarcode ? "text-sm" : "text-4xl"} font-bold
+              className={`relative inline-block ${showBarcode ? "text-sm" : "text-4xl"} font-bold
                 ${endLine ? "underline decoration-3" : ""}`}
             >
               123{!endLine && "."}
+              {idNum && (
+                <span className="absolute left-full top-1/2 ml-1 -translate-y-1/2 whitespace-nowrap text-[50%] font-normal">
+                  −47
+                </span>
+              )}
             </span>
-            {idNum && (
-              <span className="ml-1 align-middle text-[50%] font-normal">
-                −47
-              </span>
-            )}
           </div>
         </div>
       </div>
