@@ -37,7 +37,7 @@ interface FittedTextProps {
   fontFamilyKey?: string;
 }
 
-/** Подбирает максимальный размер шрифта, при котором строка целиком помещается в этикетку. */
+/** Подбирает максимальный размер шрифта, при котором строка целиком помещается в доступную область. */
 function FittedText({
   children,
   className = "",
@@ -254,7 +254,7 @@ export default function PreviewPaper({
 
       <div
         className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${
-          showBarcode ? (isExpandActive ? "pb-7" : "pb-10") : ""
+          showBarcode ? (isExpandActive ? "pr-7" : "pr-10") : ""
         }`}
       >
         {idNum && (
@@ -266,13 +266,12 @@ export default function PreviewPaper({
         {mode === "autoprint" ? (
           <div className="flex flex-1 min-h-0 w-full items-center justify-center gap-1">
             <div className="flex min-w-0 flex-1 items-center justify-center leading-none">
-              <span
-                className={`${showBarcode ? (isExpandActive ? "text-xl" : "text-6xl") : isExpandActive ? "text-4xl" : "text-6xl"}
-                  ${endLine ? "underline decoration-3" : ""}
-                  ${bold ? "font-bold" : ""}`}
+              <FittedText
+                fontFamilyKey={font}
+                className={`${bold ? "font-bold" : "font-medium"} ${endLine ? "underline decoration-3" : ""}`}
               >
                 123{!endLine && "."}
-              </span>
+              </FittedText>
             </div>
           </div>
         ) : contentType === "text" ? (
@@ -337,19 +336,19 @@ export default function PreviewPaper({
         />
       )}
 
-      <div className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${showBarcode ? "pb-7" : ""}`}>
+      <div className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${showBarcode ? "pr-7" : ""}`}>
         <div className="flex justify-start items-center w-full h-[0.5rem] shrink-0">
           <span className="text-[0.6rem]">{expandNumber}−</span>
         </div>
 
         <div className="flex flex-1 min-h-0 w-full items-center justify-center gap-1">
           <div className="flex min-w-0 flex-1 items-center justify-center leading-none">
-            <span
-              className={`${showBarcode ? "text-sm" : "text-4xl"} font-bold
-                ${endLine ? "underline decoration-3" : ""}`}
+            <FittedText
+              fontFamilyKey={font}
+              className={`font-bold ${endLine ? "underline decoration-3" : ""}`}
             >
               123{!endLine && "."}
-            </span>
+            </FittedText>
           </div>
         </div>
       </div>
