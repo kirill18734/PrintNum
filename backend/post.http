@@ -11,7 +11,8 @@ POST {{printNumber}}
 content-type: application/json
 
 {
-    "text": "23-1"
+    "text": "229-1",
+    "barcode":"Hello world"
 }
 
 ###

@@ -119,8 +119,8 @@ def draw_data_matrix(hdc, barcode, sizes):
 
     # Сохраняем чёткие границы модулей и увеличиваем код в пределах этикетки.
     max_size = min(
-        int(sizes["height_px"] * 0.80),
-        int(sizes["width_px"] * 0.40),
+        int(sizes["height_px"] * 0.70),
+        int(sizes["width_px"] * 0.30),
     )
     module_pixels = max_size // image.width
 
