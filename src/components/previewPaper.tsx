@@ -252,11 +252,7 @@ export default function PreviewPaper({
         />
       )}
 
-      <div
-        className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${
-          showBarcode ? (isExpandActive ? "pr-7" : "pr-10") : ""
-        }`}
-      >
+      <div className="relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0">
         {idNum && (
           <div className="flex justify-end items-center w-full h-[0.5rem] shrink-0">
             <span className="text-[0.6rem]">−47</span>
@@ -265,13 +261,23 @@ export default function PreviewPaper({
 
         {mode === "autoprint" ? (
           <div className="flex flex-1 min-h-0 w-full items-center justify-center gap-1">
-            <div className="flex min-w-0 flex-1 items-center justify-center leading-none">
-              <FittedText
-                fontFamilyKey={font}
-                className={`${bold ? "font-bold" : "font-medium"} ${endLine ? "underline decoration-3" : ""}`}
+            <div
+              className="flex min-w-0 items-center justify-center leading-none"
+              style={{
+                width: showBarcode
+                  ? isExpandActive
+                    ? "calc(100% - 1.75rem)"
+                    : "calc(100% - 2.5rem)"
+                  : "100%",
+              }}
+            >
+              <span
+                className={`${showBarcode ? (isExpandActive ? "text-xl" : "text-6xl") : isExpandActive ? "text-4xl" : "text-6xl"}
+                  ${endLine ? "underline decoration-3" : ""}
+                  ${bold ? "font-bold" : ""}`}
               >
                 123{!endLine && "."}
-              </FittedText>
+              </span>
             </div>
           </div>
         ) : contentType === "text" ? (
@@ -336,19 +342,24 @@ export default function PreviewPaper({
         />
       )}
 
-      <div className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${showBarcode ? "pr-7" : ""}`}>
+      <div className="relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0">
         <div className="flex justify-start items-center w-full h-[0.5rem] shrink-0">
           <span className="text-[0.6rem]">{expandNumber}−</span>
         </div>
 
         <div className="flex flex-1 min-h-0 w-full items-center justify-center gap-1">
-          <div className="flex min-w-0 flex-1 items-center justify-center leading-none">
-            <FittedText
-              fontFamilyKey={font}
-              className={`font-bold ${endLine ? "underline decoration-3" : ""}`}
+          <div
+            className="flex min-w-0 items-center justify-center leading-none"
+            style={{
+              width: showBarcode ? "calc(100% - 1.75rem)" : "100%",
+            }}
+          >
+            <span
+              className={`${showBarcode ? "text-sm" : "text-4xl"} font-bold
+                ${endLine ? "underline decoration-3" : ""}`}
             >
               123{!endLine && "."}
-            </FittedText>
+            </span>
           </div>
         </div>
       </div>
