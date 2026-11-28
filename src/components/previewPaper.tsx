@@ -257,7 +257,7 @@ export default function PreviewPaper({
         {mode === "autoprint" && (isExpandActive || showBarcode) && (
           <div className={`flex w-full shrink-0 items-center justify-between ${showBarcode ? (isExpandActive ? "h-5" : "h-8") : "h-[0.5rem]"}`}>
             {isExpandActive ? (
-              <span className="text-[0.6rem]">{expandNumber}−</span>
+              <span className="text-[0.6rem]">−{expandNumber}</span>
             ) : <span />}
             {showBarcode && generatedCode.svg && (
               <img
@@ -337,7 +337,7 @@ export default function PreviewPaper({
         {(isExpandActive || showBarcode) && (
           <div className={`flex w-full shrink-0 items-center justify-between ${showBarcode ? "h-5" : "h-[0.5rem]"}`}>
             {isExpandActive ? (
-              <span className="text-[0.6rem]">{expandNumber}−</span>
+              <span className="text-[0.6rem]">−{expandNumber}</span>
             ) : <span />}
             {showBarcode && generatedCode.svg && (
               <img
