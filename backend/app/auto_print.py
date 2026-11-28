@@ -111,7 +111,7 @@ def draw_header(
 
 
 def draw_data_matrix(hdc, barcode, sizes):
-    """Генерирует Data Matrix ECC 200 и рисует его справа сверху."""
+    """Генерирует Data Matrix ECC 200 и рисует его справа снизу."""
 
     payload = DataMatrixData(barcode, auto_encoding=True)
     encoder = DataMatrixEncoder(payload, quiet_zone=2)
@@ -136,7 +136,7 @@ def draw_data_matrix(hdc, barcode, sizes):
     )
 
     x = sizes["width_px"] - sizes["margin_x"] - side
-    y = sizes["margin_y"]
+    y = sizes["height_px"] - sizes["margin_y"] - side
 
     ImageWin.Dib(image).draw(
         hdc.GetHandleOutput(),
@@ -145,7 +145,9 @@ def draw_data_matrix(hdc, barcode, sizes):
 
     return {
         "x": x,
+        "y": y,
         "width": side,
+        "height": side,
     }
 
 
@@ -285,11 +287,9 @@ def print_text(text, barcode=None, on_prepared=None):
 
             if data_matrix_enabled:
                 code_area = draw_data_matrix(hdc, barcode.strip(), sizes)
-                text_sizes["text_area_left"] = sizes["margin_x"]
-                text_sizes["text_area_width"] = (
-                    code_area["x"] - sizes["margin_x"] * 2
+                text_sizes["height_px"] = (
+                    code_area["y"] - sizes["margin_y"]
                 )
-                text_sizes["max_allowed_w"] = text_sizes["text_area_width"]
 
             y_start_center = sizes["margin_y"]
 
@@ -298,13 +298,8 @@ def print_text(text, barcode=None, on_prepared=None):
                     hdc,
                     text=data["header_text"],
                     sizes=sizes,
-                    force_left=(
-                        True if data_matrix_enabled else data["force_left_header"]
-                    ),
+                    force_left=data["force_left_header"],
                     font_name=font_name,
-                    max_width=(
-                        text_sizes["max_allowed_w"] if data_matrix_enabled else None
-                    ),
                 )
 
             opt_h = draw_main_text(
