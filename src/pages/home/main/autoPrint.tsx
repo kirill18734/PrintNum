@@ -119,6 +119,7 @@ export default function AutoPrint({
             expand={expand}
             bold={bold}
             showBarcode={showBarcode}
+            previewText={printJobs[0]?.text?.trim() || "123"}
             mode="autoprint"
             background={previewBackground ?? background}
             opacity={opacity}
