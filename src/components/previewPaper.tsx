@@ -343,7 +343,7 @@ export default function PreviewPaper({
       )}
 
       <div className="relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0">
-        <div className="flex justify-start items-center w-full h-[0.5rem] shrink-0">
+        <div className="flex justify-end items-center w-full h-[0.5rem] shrink-0">
           <span className="text-[0.6rem]">{expandNumber}−</span>
         </div>
 
