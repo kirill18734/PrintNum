@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import Background from "./background";
 import Font from "./font";
-import { QrCode, Repeat } from "lucide-react";
+import { Grid3X3, Repeat } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 
@@ -151,12 +151,12 @@ export default function SettingsPaper({
             variant={showBarcode ? "default" : "outline"}
             size="sm"
             className="w-full"
-            title="qr-код товара"
-            aria-label="QR-код товара"
+            title="Data Matrix товара"
+            aria-label="Data Matrix товара"
             aria-pressed={showBarcode}
             onClick={() => setShowBarcode(!showBarcode)}
           >
-            <QrCode aria-hidden="true" className="size-4" />
+            <Grid3X3 aria-hidden="true" className="size-4" />
           </Button>
         </div>
 
