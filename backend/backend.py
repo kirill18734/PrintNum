@@ -359,7 +359,7 @@ def print_number_route():
 
     barcode = body.get("barcode")
     if barcode is not None:
-        # QR-код всегда получает строковое содержимое, даже если
+        # Data Matrix всегда получает строковое содержимое, даже если
         # клиент передал число, boolean или другое JSON-значение.
         barcode = str(barcode).strip()
 
