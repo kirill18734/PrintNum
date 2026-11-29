@@ -1,15 +1,19 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import type { LabelContentType, TextInputMode } from "@/types/label";
-import { loadBackgroundPreview, loadFontPreview } from "@/services/resources.tauri";
+import {
+  loadBackgroundPreview,
+  loadFontPreview,
+} from "@/services/resources.tauri";
 import { generateCodeImage } from "@/shared/utils/generateCodeImage";
 
 interface PreviewPaperProps {
   idNum?: boolean;
-  endLine?: boolean;
   expand?: string;
   font?: string;
   bold?: boolean;
   opacity?: number;
+  showBarcode?: boolean;
 
   mode: "autoprint" | "create";
   contentType?: LabelContentType;
@@ -28,13 +32,17 @@ interface GeneratedCode {
 }
 
 interface FittedTextProps {
-  children: string;
+  children: ReactNode;
   className?: string;
   fontFamilyKey?: string;
 }
 
 /** Подбирает максимальный размер шрифта, при котором строка целиком помещается в этикетку. */
-function FittedText({ children, className = "", fontFamilyKey = "" }: FittedTextProps) {
+function FittedText({
+  children,
+  className = "",
+  fontFamilyKey = "",
+}: FittedTextProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
   const [fontSize, setFontSize] = useState(8);
@@ -62,7 +70,7 @@ function FittedText({ children, className = "", fontFamilyKey = "" }: FittedText
       }
 
       const nextSize = Math.max(4, Math.floor(low * 10) / 10);
-      setFontSize((current) => current === nextSize ? current : nextSize);
+      setFontSize((current) => (current === nextSize ? current : nextSize));
     };
 
     fitText();
@@ -76,7 +84,11 @@ function FittedText({ children, className = "", fontFamilyKey = "" }: FittedText
       <span
         ref={textRef}
         className={`block h-full w-full whitespace-nowrap leading-none ${className}`}
-        style={{ alignContent: "center", fontSize: `${fontSize}px`, textAlign: "center" }}
+        style={{
+          alignContent: "center",
+          fontSize: `${fontSize}px`,
+          textAlign: "center",
+        }}
       >
         {children}
       </span>
@@ -86,11 +98,9 @@ function FittedText({ children, className = "", fontFamilyKey = "" }: FittedText
 
 export default function PreviewPaper({
   idNum = false,
-  endLine = false,
   expand = "",
   font = "Arial",
   bold = false,
-
   mode = "autoprint",
   contentType = "text",
   content = "",
@@ -100,6 +110,7 @@ export default function PreviewPaper({
   sequenceValue = "",
   background = "Без фона",
   opacity,
+  showBarcode = false,
 }: PreviewPaperProps) {
   const expandNumber = Number(expand) || 0;
   const isExpandActive = expandNumber > 0;
@@ -123,14 +134,18 @@ export default function PreviewPaper({
     }
     setBackgroundImage(undefined);
     void loadBackgroundPreview(background)
-      .then((image) => { if (!cancelled) setBackgroundImage(image); })
+      .then((image) => {
+        if (!cancelled) setBackgroundImage(image);
+      })
       .catch((error) => {
         if (!cancelled) {
           setBackgroundImage(undefined);
           console.error("Не удалось загрузить фон для Preview:", error);
         }
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [background, isTextLabel]);
 
   useEffect(() => {
@@ -141,19 +156,51 @@ export default function PreviewPaper({
     }
     setFontBase64(undefined);
     void loadFontPreview(font)
-      .then((item) => { if (!cancelled) setFontBase64(item.base64); })
+      .then((item) => {
+        if (!cancelled) setFontBase64(item.base64);
+      })
       .catch((error) => {
         if (!cancelled) {
           setFontBase64(undefined);
           console.error("Не удалось загрузить шрифт для Preview:", error);
         }
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [font]);
 
   const fontFace = fontBase64
     ? `@font-face { font-family: ${cssFontFamily}; src: url("data:font/${font.toLowerCase().endsWith(".otf") ? "otf" : "ttf"};base64,${fontBase64}") format("${font.toLowerCase().endsWith(".otf") ? "opentype" : "truetype"}"); font-weight: 400; font-style: normal; }`
     : "";
+
+  // Data Matrix для Preview автоматической печати — демонстрационное значение 123.
+  const [barcodePreviewSvg, setBarcodePreviewSvg] = useState<string | null>(
+    null,
+  );
+
+  useEffect(() => {
+    if (mode !== "autoprint" || !showBarcode) {
+      setBarcodePreviewSvg(null);
+      return;
+    }
+
+    let cancelled = false;
+    void generateCodeImage("datamatrix", "123")
+      .then(({ svg }) => {
+        if (!cancelled) setBarcodePreviewSvg(svg);
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          setBarcodePreviewSvg(null);
+          console.error("Не удалось создать Data Matrix для Preview:", error);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [mode, showBarcode]);
 
   // Состояние генерации кода
   const [generatedCode, setGeneratedCode] = useState<GeneratedCode>({
@@ -227,26 +274,35 @@ export default function PreviewPaper({
         bg-white text-black shadow-sm overflow-hidden`}
     >
       {backgroundLayer}
+      {mode === "autoprint" && showBarcode && barcodePreviewSvg && (
+        <img
+          src={`data:image/svg+xml,${encodeURIComponent(barcodePreviewSvg)}`}
+          alt="Data Matrix, пример 123"
+          className="absolute right-1 top-1 z-20 size-6 object-contain"
+        />
+      )}
 
       {/* Содержимое этикетки */}
-      <div className="relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0">
-        {/* Номер этикетки */}
-        {idNum && (
-          <div className="flex justify-end items-center w-full h-[0.5rem] shrink-0">
-            <span className="text-[0.6rem]">−47</span>
-          </div>
-        )}
-
+      <div
+        className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${mode === "autoprint" && showBarcode ? "pr-6" : ""}`}
+      >
         {/* Режим автоматической печати */}
         {mode === "autoprint" ? (
-          <div className="flex justify-center items-center leading-none flex-1 min-h-0">
-            <span
-              className={`${isExpandActive ? "text-4xl" : "text-6xl"}
-                ${endLine ? "underline decoration-3" : ""}
-                ${bold ? "font-bold" : ""}`}
-            >
-              123{!endLine && "."}
-            </span>
+          <div className="flex flex-1 min-h-0 w-full items-center justify-center overflow-hidden select-none">
+            <FittedText fontFamilyKey={font}>
+              <span
+                className={`underline decoration-3 ${bold ? "font-bold" : "font-medium"}`}
+              >
+                123
+              </span>
+              {idNum && (
+                <span
+                  className={`font-medium ${bold ? "" : "underline decoration-3"}`}
+                >
+                  −47
+                </span>
+              )}
+            </FittedText>
           </div>
         ) : contentType === "text" ? (
           /* Обычный текст: подбираем размер шрифта под фактическую область этикетки. */
@@ -258,6 +314,7 @@ export default function PreviewPaper({
               {textInputMode === "single"
                 ? content || "Ваш текст"
                 : sequenceValue}
+              {idNum ? "−47" : ""}
             </FittedText>
           </div>
         ) : (
@@ -305,19 +362,30 @@ export default function PreviewPaper({
         border border-border bg-white text-black shadow-sm overflow-hidden"
     >
       {backgroundLayer}
+      {mode === "autoprint" && showBarcode && barcodePreviewSvg && (
+        <img
+          src={`data:image/svg+xml,${encodeURIComponent(barcodePreviewSvg)}`}
+          alt="Data Matrix, пример 123"
+          className="absolute right-1 top-1 z-20 size-5 object-contain"
+        />
+      )}
 
-      <div className="relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0">
+      <div
+        className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${showBarcode ? "pr-6" : ""}`}
+      >
         <div className="flex justify-start items-center w-full h-[0.5rem] shrink-0">
-          <span className="text-[0.6rem]">{expandNumber}−</span>
+          <span className={`text-[0.6rem] decoration-2  font-medium`}>
+            {expandNumber}−
+          </span>
         </div>
 
-        <div className="flex justify-center items-center leading-none flex-1 min-h-0">
-          <span
-            className={`text-4xl font-bold
-              ${endLine ? "underline decoration-3" : ""}`}
+        <div className="flex justify-center items-center leading-none flex-1 min-h-0 w-full overflow-hidden">
+          <FittedText
+            fontFamilyKey={font}
+            className={`font-medium underline ${bold ? "font-bold" : "decoration-3"}`}
           >
-            123{!endLine && "."}
-          </span>
+            123
+          </FittedText>
         </div>
       </div>
     </div>
@@ -333,7 +401,8 @@ export default function PreviewPaper({
       <div className="flex flex-col items-center gap-1">
         {isExpandActive && mode === "autoprint" && (
           <span className="text-xs text-muted-foreground">
-            Этикетки 1 – {expandNumber - 1 < 1 ? expandNumber : expandNumber - 1}
+            Этикетки 1 –{" "}
+            {expandNumber - 1 < 1 ? expandNumber : expandNumber - 1}
           </span>
         )}
 

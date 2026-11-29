@@ -16,6 +16,9 @@ import { useLabelPrinting } from "./useLabelPrinting";
 import { AlertCircle, Printer } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
+const truncatePrintedValue = (value: string) =>
+  value.length > 15 ? `${value.slice(0, 15)}...` : value;
+
 interface PrintScenarioContext {
   backendOnline: boolean;
   printerOnline: boolean;
@@ -124,8 +127,8 @@ export default function CreateLabel({
   const [contentType, setContentType] = useState<LabelContentType>("text");
   const opacity_manual = useAppStore((state) => state.opacity_manual);
   const bold_manual = useAppStore((state) => state.bold_manual);
-  const showCodeText = useAppStore((state) => state.showCodeText);
   const endLine_manual = useAppStore((state) => state.endLine_manual);
+  const showCodeText = useAppStore((state) => state.showCodeText);
   const font_manual = useAppStore((state) => state.font_manual);
   const background_manual = useAppStore((state) => state.background_manual);
   const [previewFont_Manual, setPreviewFont_Manual] = useState<
@@ -150,9 +153,8 @@ export default function CreateLabel({
   const setOpacity_Manual = (value: number) =>
     setSetting("opacity_manual", value);
   const setBold_Manual = (value: boolean) => setSetting("bold_manual", value);
+  const setEndLine_Manual = (value: boolean) => setSetting("endLine_manual", value);
   const setShowCodeText = (value: boolean) => setSetting("showCodeText", value);
-  const setEndLine_Manual = (value: boolean) =>
-    setSetting("endLine_manual", value);
 
   const updateLabelContent = (value: string) => {
     setContentByType((current) => ({ ...current, [contentType]: value }));
@@ -268,10 +270,10 @@ export default function CreateLabel({
             setContent={updateLabelContent}
             bold={bold_manual}
             setBold={setBold_Manual}
-            opacity={opacity_manual}
-            setOpacity={setOpacity_Manual}
             underline={endLine_manual}
             setUnderline={setEndLine_Manual}
+            opacity={opacity_manual}
+            setOpacity={setOpacity_Manual}
             showCodeText={showCodeText}
             setShowCodeText={setShowCodeText}
             sequence={sequence}
@@ -347,7 +349,7 @@ export default function CreateLabel({
                               key={index}
                               className="rounded-md border border-primary/15 bg-background px-2 py-1 text-xs font-medium tabular-nums text-foreground"
                             >
-                              {value}
+                              {truncatePrintedValue(value)}
                             </span>
                           ))}
                         {(isSequenceMode ? sequenceValues : contentValues)
