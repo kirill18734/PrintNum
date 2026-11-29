@@ -31,11 +31,10 @@ interface FittedTextProps {
   children: string;
   className?: string;
   fontFamilyKey?: string;
-  idNum?: boolean;
 }
 
 /** Подбирает максимальный размер шрифта, при котором строка целиком помещается в этикетку. */
-function FittedText({ children, className = "", fontFamilyKey = "", idNum = false }: FittedTextProps) {
+function FittedText({ children, className = "", fontFamilyKey = "" }: FittedTextProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
   const [fontSize, setFontSize] = useState(8);
@@ -70,7 +69,7 @@ function FittedText({ children, className = "", fontFamilyKey = "", idNum = fals
     const observer = new ResizeObserver(fitText);
     observer.observe(container);
     return () => observer.disconnect();
-  }, [children, fontFamilyKey, idNum]);
+  }, [children, fontFamilyKey]);
 
   return (
     <div ref={containerRef} className="h-full min-h-0 w-full min-w-0">
@@ -79,7 +78,7 @@ function FittedText({ children, className = "", fontFamilyKey = "", idNum = fals
         className={`block h-full w-full whitespace-nowrap leading-none ${className}`}
         style={{ alignContent: "center", fontSize: `${fontSize}px`, textAlign: "center" }}
       >
-        {children}{idNum && <sup className="ml-0.5 text-[0.6em] font-normal leading-none">−47</sup>}
+        {children}
       </span>
     </div>
   );
@@ -239,7 +238,7 @@ export default function PreviewPaper({
                 ${endLine ? "underline decoration-3" : ""}
                 ${bold ? "font-bold" : ""}`}
             >
-              123{!endLine && "."}{idNum && <sup className="ml-0.5 text-[0.6em] font-normal leading-none">−47</sup>}
+              123{!endLine && "."}{idNum && " −47"}
             </span>
           </div>
         ) : contentType === "text" ? (
@@ -247,12 +246,9 @@ export default function PreviewPaper({
           <div className="flex flex-1 min-h-0 w-full items-center justify-center overflow-hidden select-none">
             <FittedText
               fontFamilyKey={font}
-              idNum={idNum}
               className={`${bold ? "font-bold" : "font-medium"} ${underline ? "underline decoration-2 underline-offset-2" : ""}`}
             >
-              {textInputMode === "single"
-                ? content || "Ваш текст"
-                : sequenceValue}
+              {(textInputMode === "single" ? content || "Ваш текст" : sequenceValue)}{idNum && " −47"}
             </FittedText>
           </div>
         ) : (
