@@ -5,7 +5,6 @@ import {
   loadFontPreview,
 } from "@/services/resources.tauri";
 import { generateCodeImage } from "@/shared/utils/generateCodeImage";
-import { QrCode } from "lucide-react";
 
 interface PreviewPaperProps {
   idNum?: boolean;
@@ -172,6 +171,32 @@ export default function PreviewPaper({
     ? `@font-face { font-family: ${cssFontFamily}; src: url("data:font/${font.toLowerCase().endsWith(".otf") ? "otf" : "ttf"};base64,${fontBase64}") format("${font.toLowerCase().endsWith(".otf") ? "opentype" : "truetype"}"); font-weight: 400; font-style: normal; }`
     : "";
 
+  // Data Matrix для Preview автоматической печати — демонстрационное значение 123.
+  const [barcodePreviewSvg, setBarcodePreviewSvg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (mode !== "autoprint" || !showBarcode) {
+      setBarcodePreviewSvg(null);
+      return;
+    }
+
+    let cancelled = false;
+    void generateCodeImage("datamatrix", "123")
+      .then(({ svg }) => {
+        if (!cancelled) setBarcodePreviewSvg(svg);
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          setBarcodePreviewSvg(null);
+          console.error("Не удалось создать Data Matrix для Preview:", error);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [mode, showBarcode]);
+
   // Состояние генерации кода
   const [generatedCode, setGeneratedCode] = useState<GeneratedCode>({
     svg: null,
@@ -244,14 +269,16 @@ export default function PreviewPaper({
         bg-white text-black shadow-sm overflow-hidden`}
     >
       {backgroundLayer}
-      {mode === "autoprint" && showBarcode && (
-        <div className="absolute right-1 top-1 z-20 size-5 text-black">
-          <QrCode className="size-full" strokeWidth={2.5} />
-        </div>
+      {mode === "autoprint" && showBarcode && barcodePreviewSvg && (
+        <img
+          src={`data:image/svg+xml,${encodeURIComponent(barcodePreviewSvg)}`}
+          alt="Data Matrix, пример 123"
+          className="absolute right-1 top-1 z-20 size-5 object-contain"
+        />
       )}
 
       {/* Содержимое этикетки */}
-      <div className="relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0">
+      <div className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${mode === "autoprint" && showBarcode ? "pr-6" : ""}`}>
         {/* Режим автоматической печати */}
         {mode === "autoprint" ? (
           <div className="flex flex-1 min-h-0 w-full items-center justify-center overflow-hidden select-none">
@@ -320,19 +347,26 @@ export default function PreviewPaper({
         border border-border bg-white text-black shadow-sm overflow-hidden"
     >
       {backgroundLayer}
+      {mode === "autoprint" && showBarcode && barcodePreviewSvg && (
+        <img
+          src={`data:image/svg+xml,${encodeURIComponent(barcodePreviewSvg)}`}
+          alt="Data Matrix, пример 123"
+          className="absolute right-1 top-1 z-20 size-5 object-contain"
+        />
+      )}
 
-      <div className="relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0">
+      <div className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${showBarcode ? "pr-6" : ""}`}>
         <div className="flex justify-start items-center w-full h-[0.5rem] shrink-0">
           <span className="text-[0.6rem]">{expandNumber}−</span>
         </div>
 
-        <div className="flex justify-center items-center leading-none flex-1 min-h-0">
-          <span
-            className={`text-4xl font-bold
-              underline decoration-3`}
+        <div className="flex justify-center items-center leading-none flex-1 min-h-0 w-full overflow-hidden">
+          <FittedText
+            fontFamilyKey={font}
+            className="font-bold underline decoration-3"
           >
             123
-          </span>
+          </FittedText>
         </div>
       </div>
     </div>
