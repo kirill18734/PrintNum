@@ -49,9 +49,8 @@
     },
     {
       "matches": ["https://turbo-pvz.ozon.ru/*"],
-      "js": ["src/content/shared/network-page.js"],
-      "run_at": "document_start",
-      "world": "MAIN"
+      "js": ["src/content/shared/network-loader.js"],
+      "run_at": "document_start"
     }
   ]
 }
