@@ -290,7 +290,7 @@ export default function PreviewPaper({
             <FittedText fontFamilyKey={font}>
               <span className={`underline decoration-3 ${bold ? "font-bold" : "font-medium"}`}>123</span>
               {idNum && (
-                <span className={`font-medium ${bold ? "" : "underline decoration-3"}`}>−47</span>
+                <span className={`${bold ? "font-bold" : "font-medium"} underline decoration-3`}>−47</span>
               )}
             </FittedText>
           </div>
@@ -364,7 +364,7 @@ export default function PreviewPaper({
         className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${showBarcode ? "pr-6" : ""}`}
       >
         <div className="flex justify-start items-center w-full h-[0.5rem] shrink-0">
-          <span className={`text-[0.6rem] underline decoration-2 ${bold ? "font-bold" : "font-medium"}`}>{expandNumber}−</span>
+          <span className="text-[0.6rem] font-medium">{expandNumber}−</span>
         </div>
 
         <div className="flex justify-center items-center leading-none flex-1 min-h-0 w-full overflow-hidden">
