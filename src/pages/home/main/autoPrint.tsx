@@ -21,7 +21,6 @@ export default function AutoPrint({
 }: PrinterPageProps) {
   const excludedTexts = useAppStore((state) => state.excludedTexts);
   const idNum = useAppStore((state) => state.idNum);
-  const endLine = useAppStore((state) => state.endLine);
   const font = useAppStore((state) => state.font);
   const expand = useAppStore((state) => state.expand);
   const opacity = useAppStore((state) => state.opacity);
@@ -50,7 +49,6 @@ export default function AutoPrint({
 
   const setIdNum = (value: boolean) => setSetting("idNum", value);
   const setExpand = (value: string) => setSetting("expand", value);
-  const setEndLine = (value: boolean) => setSetting("endLine", value);
   const setBold = (value: boolean) => setSetting("bold", value);
   const setOpacity = (value: number) => setSetting("opacity", value);
 
@@ -86,8 +84,6 @@ export default function AutoPrint({
           <SettingsPaper
             idNum={idNum}
             setIdNum={setIdNum}
-            endLine={endLine}
-            setEndLine={setEndLine}
             bold={bold}
             font={font}
             background={background}
@@ -107,7 +103,6 @@ export default function AutoPrint({
           <PreviewPaper
             idNum={idNum}
             font={previewFont ?? font}
-            endLine={endLine}
             expand={expand}
             bold={bold}
             mode="autoprint"
