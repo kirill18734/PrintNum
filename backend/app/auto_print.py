@@ -70,7 +70,8 @@ def prepare_label_data(text, config):
 
 
 def draw_header(
-    hdc, text, sizes, force_left, font_name="Arial", is_bold=False
+    hdc, text, sizes, force_left, font_name="Arial", is_bold=False,
+    is_underlined=False
 ):
     """Рисует верхний колонтитул с настройкой начертания."""
 
@@ -78,6 +79,7 @@ def draw_header(
         "name": font_name,
         "height": int(sizes["height_px"] * 0.20),
         "weight": win32con.FW_BOLD if is_bold else win32con.FW_NORMAL,
+        "underline": 1 if is_underlined else 0,
     })
 
     previous_font = hdc.SelectObject(font_top)
@@ -99,25 +101,26 @@ def draw_header(
 def draw_main_text(
     hdc, text, sizes, y_start,
     is_underlined, is_bold,
-    font_name="Arial", reserved_right=0, normal_suffix=""
+    font_name="Arial", reserved_right=0, normal_suffix="",
+    suffix_underlined=True
 ):
     """Рисует основной текст и обычный ID с подбором общего размера."""
 
     available_h = sizes["height_px"] - y_start - sizes["margin_y"]
     available_w = max(1, sizes["max_allowed_w"] - reserved_right)
 
-    def select_font(height, bold):
+    def select_font(height, bold, underlined):
         return win32ui.CreateFont({
             "name": font_name,
             "height": height,
             "weight": win32con.FW_BOLD if bold else win32con.FW_NORMAL,
-            "underline": 1 if is_underlined else 0,
+            "underline": 1 if underlined else 0,
         })
 
     optimal_height = 10
 
     while True:
-        main_font = select_font(optimal_height, is_bold)
+        main_font = select_font(optimal_height, is_bold, is_underlined)
         previous_font = hdc.SelectObject(main_font)
         try:
             main_width, main_height = hdc.GetTextExtent(text)
@@ -127,7 +130,7 @@ def draw_main_text(
         suffix_width = 0
         suffix_height = 0
         if normal_suffix:
-            suffix_font = select_font(optimal_height, False)
+            suffix_font = select_font(optimal_height, False, suffix_underlined)
             previous_font = hdc.SelectObject(suffix_font)
             try:
                 suffix_width, suffix_height = hdc.GetTextExtent(normal_suffix)
@@ -143,7 +146,7 @@ def draw_main_text(
 
         optimal_height += 1
 
-    main_font = select_font(optimal_height, is_bold)
+    main_font = select_font(optimal_height, is_bold, is_underlined)
     previous_font = hdc.SelectObject(main_font)
     try:
         main_width, main_height = hdc.GetTextExtent(text)
@@ -153,7 +156,7 @@ def draw_main_text(
     suffix_width = 0
     suffix_height = 0
     if normal_suffix:
-        suffix_font = select_font(optimal_height, False)
+        suffix_font = select_font(optimal_height, False, suffix_underlined)
         previous_font = hdc.SelectObject(suffix_font)
         try:
             suffix_width, suffix_height = hdc.GetTextExtent(normal_suffix)
@@ -294,6 +297,7 @@ def print_text(text, barcode=None, on_prepared=None):
                     force_left=data["force_left_header"],
                     font_name=font_name,
                     is_bold=data["header_bold"],
+                    is_underlined=True,
                 )
 
             opt_h = draw_main_text(
@@ -306,6 +310,8 @@ def print_text(text, barcode=None, on_prepared=None):
                 font_name=font_name,
                 reserved_right=reserved_right,
                 normal_suffix=data["normal_suffix"],
+                suffix_underlined=not data["is_bold"],
+                is_underlined=not (data["show_header"] and data["header_bold"]),
             )
 
             hdc.EndPage()
