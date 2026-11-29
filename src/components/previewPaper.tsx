@@ -37,6 +37,7 @@ interface FittedTextProps {
   className?: string;
   fontFamilyKey?: string;
   idNum?: boolean;
+  autoFit?: boolean;
 }
 
 /** Подбирает максимальный размер шрифта, при котором строка целиком помещается в доступную область. */
@@ -45,6 +46,7 @@ function FittedText({
   className = "",
   fontFamilyKey = "",
   idNum = false,
+  autoFit = true,
 }: FittedTextProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
@@ -53,7 +55,7 @@ function FittedText({
   useLayoutEffect(() => {
     const container = containerRef.current;
     const text = textRef.current;
-    if (!container || !text) return;
+    if (!container || !text || !autoFit) return;
 
     const fitText = () => {
       const width = container.clientWidth;
@@ -80,7 +82,7 @@ function FittedText({
     const observer = new ResizeObserver(fitText);
     observer.observe(container);
     return () => observer.disconnect();
-  }, [children, fontFamilyKey]);
+  }, [children, fontFamilyKey, autoFit]);
 
   return (
     <div ref={containerRef} className="h-full min-h-0 w-full min-w-0">
@@ -89,7 +91,7 @@ function FittedText({
         className={`block h-full w-full whitespace-nowrap leading-none ${className}`}
         style={{
           alignContent: "center",
-          fontSize: `${fontSize}px`,
+          fontSize: autoFit ? `${fontSize}px` : "16px",
           textAlign: "center",
         }}
       >
@@ -274,6 +276,7 @@ export default function PreviewPaper({
             <FittedText
               fontFamilyKey={font}
               idNum={idNum}
+              autoFit={false}
               className={`${endLine ? "underline decoration-3" : ""} ${bold ? "font-bold" : "font-medium"}`}
             >
               {previewText + (endLine ? "" : ".")}
