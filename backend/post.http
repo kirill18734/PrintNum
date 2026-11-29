@@ -11,8 +11,8 @@ POST {{printNumber}}
 content-type: application/json
 
 {
-    "text": "23-1",
-    "barcode":"asdfasdf"
+    "text": "500-1",
+    "barcode":"535552623562356234"
 }
 
 ###
