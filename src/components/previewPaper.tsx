@@ -172,7 +172,9 @@ export default function PreviewPaper({
     : "";
 
   // Data Matrix для Preview автоматической печати — демонстрационное значение 123.
-  const [barcodePreviewSvg, setBarcodePreviewSvg] = useState<string | null>(null);
+  const [barcodePreviewSvg, setBarcodePreviewSvg] = useState<string | null>(
+    null,
+  );
 
   useEffect(() => {
     if (mode !== "autoprint" || !showBarcode) {
@@ -273,12 +275,14 @@ export default function PreviewPaper({
         <img
           src={`data:image/svg+xml,${encodeURIComponent(barcodePreviewSvg)}`}
           alt="Data Matrix, пример 123"
-          className="absolute right-1 top-1 z-20 size-5 object-contain"
+          className="absolute right-1 top-1 z-20 size-6 object-contain"
         />
       )}
 
       {/* Содержимое этикетки */}
-      <div className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${mode === "autoprint" && showBarcode ? "pr-6" : ""}`}>
+      <div
+        className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${mode === "autoprint" && showBarcode ? "pr-6" : ""}`}
+      >
         {/* Режим автоматической печати */}
         {mode === "autoprint" ? (
           <div className="flex flex-1 min-h-0 w-full items-center justify-center overflow-hidden select-none">
@@ -355,7 +359,9 @@ export default function PreviewPaper({
         />
       )}
 
-      <div className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${showBarcode ? "pr-6" : ""}`}>
+      <div
+        className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${showBarcode ? "pr-6" : ""}`}
+      >
         <div className="flex justify-start items-center w-full h-[0.5rem] shrink-0">
           <span className="text-[0.6rem]">{expandNumber}−</span>
         </div>
