@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { LabelContentType, TextInputMode } from "@/types/label";
-import { loadBackgroundPreview, loadFontPreview } from "@/services/resources.tauri";
+import {
+  loadBackgroundPreview,
+  loadFontPreview,
+} from "@/services/resources.tauri";
 import { generateCodeImage } from "@/shared/utils/generateCodeImage";
 
 interface PreviewPaperProps {
@@ -13,7 +16,6 @@ interface PreviewPaperProps {
   mode: "autoprint" | "create";
   contentType?: LabelContentType;
   content?: string;
-  underline?: boolean;
   showCodeText?: boolean;
   textInputMode?: TextInputMode;
   sequenceValue?: string;
@@ -33,7 +35,11 @@ interface FittedTextProps {
 }
 
 /** Подбирает максимальный размер шрифта, при котором строка целиком помещается в этикетку. */
-function FittedText({ children, className = "", fontFamilyKey = "" }: FittedTextProps) {
+function FittedText({
+  children,
+  className = "",
+  fontFamilyKey = "",
+}: FittedTextProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
   const [fontSize, setFontSize] = useState(8);
@@ -61,7 +67,7 @@ function FittedText({ children, className = "", fontFamilyKey = "" }: FittedText
       }
 
       const nextSize = Math.max(4, Math.floor(low * 10) / 10);
-      setFontSize((current) => current === nextSize ? current : nextSize);
+      setFontSize((current) => (current === nextSize ? current : nextSize));
     };
 
     fitText();
@@ -75,7 +81,11 @@ function FittedText({ children, className = "", fontFamilyKey = "" }: FittedText
       <span
         ref={textRef}
         className={`block h-full w-full whitespace-nowrap leading-none ${className}`}
-        style={{ alignContent: "center", fontSize: `${fontSize}px`, textAlign: "center" }}
+        style={{
+          alignContent: "center",
+          fontSize: `${fontSize}px`,
+          textAlign: "center",
+        }}
       >
         {children}
       </span>
@@ -88,11 +98,9 @@ export default function PreviewPaper({
   expand = "",
   font = "Arial",
   bold = false,
-
   mode = "autoprint",
   contentType = "text",
   content = "",
-  underline = false,
   showCodeText = false,
   textInputMode = "single",
   sequenceValue = "",
@@ -121,14 +129,18 @@ export default function PreviewPaper({
     }
     setBackgroundImage(undefined);
     void loadBackgroundPreview(background)
-      .then((image) => { if (!cancelled) setBackgroundImage(image); })
+      .then((image) => {
+        if (!cancelled) setBackgroundImage(image);
+      })
       .catch((error) => {
         if (!cancelled) {
           setBackgroundImage(undefined);
           console.error("Не удалось загрузить фон для Preview:", error);
         }
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [background, isTextLabel]);
 
   useEffect(() => {
@@ -139,14 +151,18 @@ export default function PreviewPaper({
     }
     setFontBase64(undefined);
     void loadFontPreview(font)
-      .then((item) => { if (!cancelled) setFontBase64(item.base64); })
+      .then((item) => {
+        if (!cancelled) setFontBase64(item.base64);
+      })
       .catch((error) => {
         if (!cancelled) {
           setFontBase64(undefined);
           console.error("Не удалось загрузить шрифт для Preview:", error);
         }
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [font]);
 
   const fontFace = fontBase64
@@ -235,7 +251,7 @@ export default function PreviewPaper({
               fontFamilyKey={font}
               className={`${bold ? "font-bold" : "font-medium"} underline decoration-3`}
             >
-              123{idNum && " −47"}
+              123{idNum ? "−47" : ""}
             </FittedText>
           </div>
         ) : contentType === "text" ? (
@@ -245,7 +261,10 @@ export default function PreviewPaper({
               fontFamilyKey={font}
               className={`${bold ? "font-bold" : "font-medium"} underline decoration-2 underline-offset-2`}
             >
-              {(textInputMode === "single" ? content || "Ваш текст" : sequenceValue)}{idNum && " −47"}
+              {textInputMode === "single"
+                ? content || "Ваш текст"
+                : sequenceValue}
+              {idNum ? "−47" : ""}
             </FittedText>
           </div>
         ) : (
@@ -321,7 +340,8 @@ export default function PreviewPaper({
       <div className="flex flex-col items-center gap-1">
         {isExpandActive && mode === "autoprint" && (
           <span className="text-xs text-muted-foreground">
-            Этикетки 1 – {expandNumber - 1 < 1 ? expandNumber : expandNumber - 1}
+            Этикетки 1 –{" "}
+            {expandNumber - 1 < 1 ? expandNumber : expandNumber - 1}
           </span>
         )}
 

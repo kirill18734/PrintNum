@@ -22,7 +22,7 @@ export interface AppSettings {
 export const defaultConfig: AppSettings = {
   printer: "",
   idNum: false,
-undefined  bold: false,
+  bold: false,
   bold_manual: false,
   showCodeText: true,
   background: "Без фона",
