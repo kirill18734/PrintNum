@@ -5,6 +5,7 @@ import {
   loadFontPreview,
 } from "@/services/resources.tauri";
 import { generateCodeImage } from "@/shared/utils/generateCodeImage";
+import { QrCode } from "lucide-react";
 
 interface PreviewPaperProps {
   idNum?: boolean;
@@ -12,6 +13,7 @@ interface PreviewPaperProps {
   font?: string;
   bold?: boolean;
   opacity?: number;
+  showBarcode?: boolean;
 
   mode: "autoprint" | "create";
   contentType?: LabelContentType;
@@ -106,6 +108,7 @@ export default function PreviewPaper({
   sequenceValue = "",
   background = "Без фона",
   opacity,
+  showBarcode = false,
 }: PreviewPaperProps) {
   const expandNumber = Number(expand) || 0;
   const isExpandActive = expandNumber > 0;
@@ -241,6 +244,11 @@ export default function PreviewPaper({
         bg-white text-black shadow-sm overflow-hidden`}
     >
       {backgroundLayer}
+      {mode === "autoprint" && showBarcode && (
+        <div className="absolute right-1 top-1 z-20 size-5 text-black">
+          <QrCode className="size-full" strokeWidth={2.5} />
+        </div>
+      )}
 
       {/* Содержимое этикетки */}
       <div className="relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0">

@@ -3,6 +3,7 @@ export interface AppSettings {
   printer: string;
   idNum: boolean;
   bold: boolean;
+  showBarcode: boolean;
   bold_manual: boolean;
   paper: string;
   font: string;
@@ -23,6 +24,7 @@ export const defaultConfig: AppSettings = {
   printer: "",
   idNum: false,
   bold: false,
+  showBarcode: true,
   bold_manual: false,
   showCodeText: true,
   background: "Без фона",
