@@ -158,7 +158,7 @@ def draw_data_matrix(hdc, value, sizes):
         value,
         zxingcpp.BarcodeFormat.DataMatrix,
     )
-    image = barcode.to_image(scale=3).convert("RGB")
+    image = Image.fromarray(barcode.to_image(scale=3)).convert("RGB")
 
     code_size = min(
         int(sizes["height_px"] * 0.22),
