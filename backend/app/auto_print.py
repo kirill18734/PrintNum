@@ -10,7 +10,6 @@ from app.utils import clear_printer_queue, find_excluded_rule, calculate_dimensi
 
 def prepare_label_data(text, config):
     """Подготавливает текст и параметры форматирования этикетки."""
-    end_line = config.get("endLine", False)
     id_num = config.get("idNum", True)
     expand_value = config.get("expand", "")
     try:
@@ -25,7 +24,6 @@ def prepare_label_data(text, config):
     header_text = ""
     show_header = False
     force_left_header = False
-    is_underlined = False
     is_bold = bold
 
     if raw_main.strip().casefold() == "ozon полка":
@@ -53,17 +51,12 @@ def prepare_label_data(text, config):
             if show_header:
                 header_text = f"-{raw_header}"
 
-        if end_line:
-            is_underlined = True
-        else:
-            main_text += "."
 
     return {
         "main_text": main_text,
         "header_text": header_text,
         "show_header": show_header,
         "force_left_header": force_left_header,
-        "is_underlined": is_underlined,
         "is_bold": is_bold,
     }
 
@@ -234,7 +227,7 @@ def print_text(text, on_prepared=None):
                 text=data["main_text"],
                 sizes=sizes,
                 y_start=y_start_center,
-                is_underlined=data["is_underlined"],
+                is_underlined=True,
                 is_bold=data["is_bold"],
                 font_name=font_name,
             )
