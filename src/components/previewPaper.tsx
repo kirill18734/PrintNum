@@ -95,9 +95,9 @@ function FittedText({
       >
         {children}
         {idNum && (
-          <span className="relative -top-[0.55em] ml-0.5 inline-block text-[50%] font-normal leading-none">
+          <sup className="ml-0.5 text-[50%] font-normal leading-none">
             47
-          </span>
+          </sup>
         )}
       </span>
     </div>
