@@ -16,6 +16,9 @@ import { useLabelPrinting } from "./useLabelPrinting";
 import { AlertCircle, Printer } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
+const truncatePrintedValue = (value: string) =>
+  value.length > 15 ? `${value.slice(0, 15)}...` : value;
+
 interface PrintScenarioContext {
   backendOnline: boolean;
   printerOnline: boolean;
@@ -346,7 +349,7 @@ export default function CreateLabel({
                               key={index}
                               className="rounded-md border border-primary/15 bg-background px-2 py-1 text-xs font-medium tabular-nums text-foreground"
                             >
-                              {value}
+                              {truncatePrintedValue(value)}
                             </span>
                           ))}
                         {(isSequenceMode ? sequenceValues : contentValues)
