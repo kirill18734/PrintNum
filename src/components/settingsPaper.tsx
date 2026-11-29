@@ -8,8 +8,6 @@ import { Input } from "./ui/input";
 interface SettingsPaperProps {
   idNum: boolean;
   setIdNum: (checked: boolean) => void;
-  endLine: boolean;
-  setEndLine: (checked: boolean) => void;
   bold: boolean;
   setBold: (checked: boolean) => void;
   font: string;
@@ -29,8 +27,6 @@ interface SettingsPaperProps {
 export default function SettingsPaper({
   idNum,
   setIdNum,
-  endLine,
-  setEndLine,
   bold,
   setBold,
   font,
@@ -116,18 +112,6 @@ export default function SettingsPaper({
             I'd
           </Button>
 
-          <Button
-            type="button"
-            variant={endLine ? "default" : "outline"}
-            size="sm"
-            className="w-full"
-            title="Подчёркивание"
-            aria-label="Подчёркивание"
-            aria-pressed={endLine}
-            onClick={() => setEndLine(!endLine)}
-          >
-            <span className="underline underline-offset-2">U</span>
-          </Button>
 
           <Button
             type="button"

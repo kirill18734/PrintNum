@@ -5,7 +5,6 @@ import { generateCodeImage } from "@/shared/utils/generateCodeImage";
 
 interface PreviewPaperProps {
   idNum?: boolean;
-  endLine?: boolean;
   expand?: string;
   font?: string;
   bold?: boolean;
@@ -86,7 +85,6 @@ function FittedText({ children, className = "", fontFamilyKey = "" }: FittedText
 
 export default function PreviewPaper({
   idNum = false,
-  endLine = false,
   expand = "",
   font = "Arial",
   bold = false,
@@ -235,9 +233,9 @@ export default function PreviewPaper({
           <div className="flex flex-1 min-h-0 w-full items-center justify-center overflow-hidden select-none">
             <FittedText
               fontFamilyKey={font}
-              className={`${bold ? "font-bold" : "font-medium"} ${endLine ? "underline decoration-3" : ""}`}
+              className={`${bold ? "font-bold" : "font-medium"} underline decoration-3`}
             >
-              123{!endLine && "."}{idNum && " −47"}
+              123{idNum && " −47"}
             </FittedText>
           </div>
         ) : contentType === "text" ? (
@@ -245,7 +243,7 @@ export default function PreviewPaper({
           <div className="flex flex-1 min-h-0 w-full items-center justify-center overflow-hidden select-none">
             <FittedText
               fontFamilyKey={font}
-              className={`${bold ? "font-bold" : "font-medium"} ${underline ? "underline decoration-2 underline-offset-2" : ""}`}
+              className={`${bold ? "font-bold" : "font-medium"} underline decoration-2 underline-offset-2`}
             >
               {(textInputMode === "single" ? content || "Ваш текст" : sequenceValue)}{idNum && " −47"}
             </FittedText>
@@ -304,9 +302,9 @@ export default function PreviewPaper({
         <div className="flex justify-center items-center leading-none flex-1 min-h-0">
           <span
             className={`text-4xl font-bold
-              ${endLine ? "underline decoration-3" : ""}`}
+              underline decoration-3`}
           >
-            123{!endLine && "."}
+            123
           </span>
         </div>
       </div>

@@ -2,8 +2,6 @@
 export interface AppSettings {
   printer: string;
   idNum: boolean;
-  endLine: boolean;
-  endLine_manual: boolean;
   bold: boolean;
   bold_manual: boolean;
   paper: string;
@@ -24,9 +22,7 @@ export interface AppSettings {
 export const defaultConfig: AppSettings = {
   printer: "",
   idNum: false,
-  endLine: false,
-  endLine_manual: false,
-  bold: false,
+undefined  bold: false,
   bold_manual: false,
   showCodeText: true,
   background: "Без фона",
