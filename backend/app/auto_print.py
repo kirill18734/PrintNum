@@ -152,19 +152,13 @@ def draw_main_text(
 
 def draw_data_matrix(hdc, value, sizes):
     """Генерирует Data Matrix и размещает его в правом верхнем углу."""
-    from pylibdmtx.pylibdmtx import encode
+    import zxingcpp
 
-    encoded = encode(
-        value.encode("utf-8"),
-        margin=1,
-        module_size=1,
+    barcode = zxingcpp.create_barcode(
+        value,
+        zxingcpp.BarcodeFormat.DataMatrix,
     )
-
-    image = Image.frombytes(
-        "RGB",
-        (encoded.width, encoded.height),
-        encoded.pixels,
-    )
+    image = barcode.to_image(scale=3).convert("RGB")
 
     code_size = min(
         int(sizes["height_px"] * 0.22),
