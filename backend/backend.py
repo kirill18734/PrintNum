@@ -386,7 +386,11 @@ def print_number_route():
 
         with _print_lock:
             barcode = body.get("barcode")
-            if barcode is not None and not isinstance(barcode, (str, int)):
+            if isinstance(barcode, str):
+                barcode = barcode.strip() or None
+            elif isinstance(barcode, int) and not isinstance(barcode, bool):
+                barcode = str(barcode)
+            else:
                 barcode = None
 
             printed = print_text(
