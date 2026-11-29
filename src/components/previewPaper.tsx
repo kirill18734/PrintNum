@@ -18,6 +18,7 @@ interface PreviewPaperProps {
   mode: "autoprint" | "create";
   contentType?: LabelContentType;
   content?: string;
+  underline?: boolean;
   showCodeText?: boolean;
   textInputMode?: TextInputMode;
   sequenceValue?: string;
@@ -103,6 +104,7 @@ export default function PreviewPaper({
   mode = "autoprint",
   contentType = "text",
   content = "",
+  underline = false,
   showCodeText = false,
   textInputMode = "single",
   sequenceValue = "",
