@@ -1,7 +1,5 @@
 import win32ui
 import win32con
-from io import BytesIO
-
 from PIL import Image, ImageWin
 
 from app.config import load_config
