@@ -95,9 +95,9 @@ function FittedText({
       >
         {children}
         {idNum && (
-          <span className="absolute left-full top-1/2 ml-1 -translate-y-1/2 whitespace-nowrap text-[50%] font-normal">
-            −47
-          </span>
+          <sup className="ml-0.5 text-[50%] font-normal leading-none">
+            47
+          </sup>
         )}
       </span>
     </div>
@@ -255,7 +255,7 @@ export default function PreviewPaper({
 
       <div className="relative z-10 flex flex-col w-full flex-1 min-h-0">
         {mode === "autoprint" && (isExpandActive || showBarcode) && (
-          <div className={`flex w-full shrink-0 items-center justify-between ${showBarcode ? (isExpandActive ? "h-5" : "h-8") : "h-[0.5rem]"}`}>
+          <div className={`relative flex w-full shrink-0 items-center ${showBarcode ? (isExpandActive ? "h-5" : "h-8") : "h-[0.5rem]"}`}>
             {isExpandActive ? (
               <span className="text-[0.6rem]">−{expandNumber}</span>
             ) : <span />}
@@ -263,7 +263,7 @@ export default function PreviewPaper({
               <img
                 src={`data:image/svg+xml,${encodeURIComponent(generatedCode.svg)}`}
                 alt="Data Matrix товара"
-                className={`block bg-white object-contain ${isExpandActive ? "size-5 p-0.5" : "size-8 p-0.5"}`}
+                className={`absolute right-0 top-0 block bg-white object-contain ${isExpandActive ? "size-5 p-0.5" : "size-8 p-0.5"}`}
               />
             )}
           </div>
@@ -335,7 +335,7 @@ export default function PreviewPaper({
 
       <div className="relative z-10 flex flex-col w-full flex-1 min-h-0">
         {(isExpandActive || showBarcode) && (
-          <div className={`flex w-full shrink-0 items-center justify-between ${showBarcode ? "h-5" : "h-[0.5rem]"}`}>
+          <div className={`relative flex w-full shrink-0 items-center ${showBarcode ? "h-5" : "h-[0.5rem]"}`}>
             {isExpandActive ? (
               <span className="text-[0.6rem]">−{expandNumber}</span>
             ) : <span />}
@@ -343,7 +343,7 @@ export default function PreviewPaper({
               <img
                 src={`data:image/svg+xml,${encodeURIComponent(generatedCode.svg)}`}
                 alt="Data Matrix товара"
-                className="block size-5 bg-white p-0.5 object-contain"
+                className="absolute right-0 top-0 block size-5 bg-white p-0.5 object-contain"
               />
             )}
           </div>
