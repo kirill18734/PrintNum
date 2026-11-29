@@ -95,8 +95,8 @@ function FittedText({
       >
         {children}
         {idNum && (
-          <span className="absolute left-full top-1/2 ml-1 -translate-y-1/2 whitespace-nowrap text-[50%] font-normal">
-            −47
+          <span className="relative -top-[0.55em] ml-0.5 inline-block text-[50%] font-normal leading-none">
+            47
           </span>
         )}
       </span>
