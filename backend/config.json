@@ -19,5 +19,6 @@
   "printer": "CHITENG-CT221B",
   "endLine": false,
   "hybrid": false,
-  "bold": false
+  "bold": false,
+  "showBarcode": true
 }
