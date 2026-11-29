@@ -1,3 +1,47 @@
+// Register the page-world network interceptor using the Scripting API.
+// This API supports MAIN world registration in Chrome 102+, including Chrome 109.
+const NETWORK_SCRIPT_ID = "printnum-network-interceptor";
+const TARGET_DOMAIN = "turbo-pvz.ozon.ru";
+
+async function registerNetworkInterceptor() {
+  const existing = await chrome.scripting.getRegisteredContentScripts({
+    ids: [NETWORK_SCRIPT_ID],
+  });
+
+  if (existing.length) {
+    await chrome.scripting.unregisterContentScripts({
+      ids: [NETWORK_SCRIPT_ID],
+    });
+  }
+
+  await chrome.scripting.registerContentScripts([
+    {
+      id: NETWORK_SCRIPT_ID,
+      matches: ["https://turbo-pvz.ozon.ru/*"],
+      js: ["src/content/shared/network-page.js"],
+      runAt: "document_start",
+      world: "MAIN",
+    },
+  ]);
+}
+
+// Ensure registration when the service worker starts or extension is installed/updated.
+registerNetworkInterceptor().catch((error) => {
+  console.error("[PrintNum] Не удалось зарегистрировать сетевой перехватчик", error);
+});
+
+chrome.runtime.onStartup.addListener(() => {
+  registerNetworkInterceptor().catch((error) => {
+    console.error("[PrintNum] Не удалось зарегистрировать сетевой перехватчик", error);
+  });
+});
+
+chrome.runtime.onInstalled.addListener(() => {
+  registerNetworkInterceptor().catch((error) => {
+    console.error("[PrintNum] Не удалось зарегистрировать сетевой перехватчик", error);
+  });
+});
+
 // Forwards print requests from content scripts to the local Flask service.
 const API_BASE = "http://127.0.0.1:5000";
 // Укажите часть URL или домен страниц, которые нужно перезапустить при установке
