@@ -1,6 +1,7 @@
 import {
   Barcode,
   Bold,
+  Underline,
   Grid3X3,
   QrCode,
   Text,
@@ -27,6 +28,8 @@ interface LabelStudioProps {
   setContent: (value: string) => void;
   bold: boolean;
   setBold: (value: boolean) => void;
+  underline: boolean;
+  setUnderline: (value: boolean) => void;
   showCodeText: boolean;
   setShowCodeText: (value: boolean) => void;
   sequence: SequenceConfig;
@@ -62,6 +65,8 @@ export default function SettingsCreatePaper({
   setContent,
   bold,
   setBold,
+  underline,
+  setUnderline,
   showCodeText,
   setShowCodeText,
   sequence,
@@ -299,6 +304,7 @@ export default function SettingsCreatePaper({
                 <Bold className="size-3.5 shrink-0" />
                 <span className="hidden min-[480px]:inline">Жирный</span>
               </Button>
+              <Button type="button" size="sm" variant={underline ? "default" : "outline"} aria-pressed={underline} onClick={() => setUnderline(!underline)} className="h-7 shrink-0 gap-1.5 px-2 text-[11px]"><Underline className="size-3.5 shrink-0" /><span className="hidden min-[480px]:inline">Подчёркивание</span></Button>
 
             </div>
           ) : (

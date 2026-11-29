@@ -18,6 +18,7 @@ interface PreviewPaperProps {
   mode: "autoprint" | "create";
   contentType?: LabelContentType;
   content?: string;
+  underline?: boolean;
   showCodeText?: boolean;
   textInputMode?: TextInputMode;
   sequenceValue?: string;
@@ -103,6 +104,7 @@ export default function PreviewPaper({
   mode = "autoprint",
   contentType = "text",
   content = "",
+  underline = false,
   showCodeText = false,
   textInputMode = "single",
   sequenceValue = "",
@@ -307,7 +309,7 @@ export default function PreviewPaper({
           <div className="flex flex-1 min-h-0 w-full items-center justify-center overflow-hidden select-none">
             <FittedText
               fontFamilyKey={font}
-              className={`${bold ? "font-bold" : "font-medium"} underline decoration-2 underline-offset-2`}
+              className={`${bold ? "font-bold" : "font-medium"} ${underline ? "underline decoration-2 underline-offset-2" : ""}`}
             >
               {textInputMode === "single"
                 ? content || "Ваш текст"

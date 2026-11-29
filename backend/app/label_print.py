@@ -121,6 +121,7 @@ def draw_label_text(hdc, text, sizes, bold, underline, font_name="Arial"):
                 if bold
                 else win32con.FW_NORMAL
             ),
+            "underline": 1 if underline else 0,
         })
 
         previous_font = hdc.SelectObject(font)
@@ -158,6 +159,7 @@ def draw_label_text(hdc, text, sizes, bold, underline, font_name="Arial"):
             if bold
             else win32con.FW_NORMAL
         ),
+        "underline": 1 if underline else 0,
     })
 
     previous_font = hdc.SelectObject(final_font)
@@ -179,6 +181,7 @@ def render_manual_label(
     content_type,
     code_image,
     bold=False,
+    underline=False,
     show_code_text=False,
     config=None,
 ):
@@ -223,7 +226,7 @@ def render_manual_label(
                     content,
                     sizes,
                     bold,
-                    True,
+                    underline,
                     font_name,
                 )
             else:
@@ -278,7 +281,7 @@ def parse_label_request(body):
 
     options = {}
 
-    for name in ("bold", "showCodeText"):
+    for name in ("bold", "underline", "showCodeText"):
         value = body.get(name, False)
 
         if not isinstance(value, bool):
@@ -332,6 +335,7 @@ def parse_label_request(body):
         "content_type": content_type,
         "code_image": code_image,
         "bold": options["bold"],
+        "underline": options["underline"],
         "show_code_text": options["showCodeText"],
     }
 

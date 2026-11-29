@@ -5,6 +5,7 @@ export interface AppSettings {
   bold: boolean;
   showBarcode: boolean;
   bold_manual: boolean;
+  endLine_manual: boolean;
   paper: string;
   font: string;
   opacity: number;
@@ -26,6 +27,7 @@ export const defaultConfig: AppSettings = {
   bold: false,
   showBarcode: true,
   bold_manual: false,
+  endLine_manual: false,
   showCodeText: true,
   background: "Без фона",
   background_manual: "Без фона",
