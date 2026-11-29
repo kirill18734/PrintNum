@@ -46,10 +46,14 @@ def prepare_label_data(text, config):
             is_bold = True
 
         else:
-            show_header = bool(raw_header) and id_num
+            # При включённом ID Num объединяем обе части в один текст.
+            # При выключенном ID Num печатаем только основную часть.
+            if raw_header and id_num:
+                main_text = f"{raw_main}-{raw_header}"
+            else:
+                main_text = raw_main
 
-            if show_header:
-                header_text = f"-{raw_header}"
+            show_header = False
 
 
     return {
