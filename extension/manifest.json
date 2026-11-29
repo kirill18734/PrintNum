@@ -52,5 +52,11 @@
       "js": ["src/content/shared/network-loader.js"],
       "run_at": "document_start"
     }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["src/content/shared/network-page.js"],
+      "matches": ["https://turbo-pvz.ozon.ru/*"]
+    }
   ]
 }
