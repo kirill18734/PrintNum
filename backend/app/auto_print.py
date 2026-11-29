@@ -305,7 +305,6 @@ def print_text(text, barcode=None, on_prepared=None):
                 text=data["main_text"],
                 sizes=sizes,
                 y_start=y_start_center,
-                is_underlined=True,
                 is_bold=data["is_bold"],
                 font_name=font_name,
                 reserved_right=reserved_right,
