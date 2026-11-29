@@ -36,10 +36,8 @@ def prepare_label_data(text, config):
         main_text_val = int(raw_main) if raw_main.isdigit() else 0
         is_kgt = raw_main.upper() == "КГТ"
 
-        is_swapped = (
-                (expand > 0 and main_text_val >= expand)
-                or is_kgt
-        )
+        is_expand_threshold = expand > 0 and main_text_val >= expand
+        is_swapped = is_expand_threshold or is_kgt
 
         if is_swapped:
             # Основной номер переносится в верхний колонтитул,
@@ -48,8 +46,8 @@ def prepare_label_data(text, config):
             header_text = f"{raw_main}-"
             show_header = True
             force_left_header = True
-            header_bold = bold
-            is_bold = False
+            header_bold = bold if not is_expand_threshold else False
+            is_bold = bold if is_expand_threshold else False
 
         else:
             # Основной номер и ID рисуются раздельно, чтобы
@@ -66,6 +64,8 @@ def prepare_label_data(text, config):
         "force_left_header": force_left_header,
         "header_bold": header_bold,
         "is_bold": is_bold,
+        "main_underlined": True if show_header and is_expand_threshold else not (show_header and header_bold),
+        "header_underlined": not (show_header and is_expand_threshold),
     }
 
 
@@ -297,7 +297,7 @@ def print_text(text, barcode=None, on_prepared=None):
                     force_left=data["force_left_header"],
                     font_name=font_name,
                     is_bold=data["header_bold"],
-                    is_underlined=True,
+                    is_underlined=data["header_underlined"],
                 )
 
             opt_h = draw_main_text(
@@ -310,7 +310,7 @@ def print_text(text, barcode=None, on_prepared=None):
                 reserved_right=reserved_right,
                 normal_suffix=data["normal_suffix"],
                 suffix_underlined=not data["is_bold"],
-                is_underlined=not (data["show_header"] and data["header_bold"]),
+                is_underlined=data["main_underlined"],
             )
 
             hdc.EndPage()
