@@ -232,14 +232,13 @@ export default function PreviewPaper({
       <div className="relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0">
         {/* Режим автоматической печати */}
         {mode === "autoprint" ? (
-          <div className="flex justify-center items-center leading-none flex-1 min-h-0">
-            <span
-              className={`${isExpandActive ? "text-4xl" : "text-6xl"}
-                ${endLine ? "underline decoration-3" : ""}
-                ${bold ? "font-bold" : ""}`}
+          <div className="flex flex-1 min-h-0 w-full items-center justify-center overflow-hidden select-none">
+            <FittedText
+              fontFamilyKey={font}
+              className={`${bold ? "font-bold" : "font-medium"} ${endLine ? "underline decoration-3" : ""}`}
             >
               123{!endLine && "."}{idNum && " −47"}
-            </span>
+            </FittedText>
           </div>
         ) : contentType === "text" ? (
           /* Обычный текст: подбираем размер шрифта под фактическую область этикетки. */
