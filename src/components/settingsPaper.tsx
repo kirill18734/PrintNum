@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import Background from "./background";
 import Font from "./font";
-import { Repeat } from "lucide-react";
+import { Repeat, QrCode } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 
@@ -10,6 +10,8 @@ interface SettingsPaperProps {
   setIdNum: (checked: boolean) => void;
   bold: boolean;
   setBold: (checked: boolean) => void;
+  showBarcode: boolean;
+  setShowBarcode: (checked: boolean) => void;
   font: string;
   background: string;
   dataFonts: string[];
@@ -29,6 +31,8 @@ export default function SettingsPaper({
   setIdNum,
   bold,
   setBold,
+  showBarcode,
+  setShowBarcode,
   font,
   dataFonts,
   background,
@@ -124,6 +128,18 @@ export default function SettingsPaper({
             onClick={() => setBold(!bold)}
           >
             <span className="font-bold">B</span>
+          </Button>
+          <Button
+            type="button"
+            variant={showBarcode ? "default" : "outline"}
+            size="sm"
+            className="w-full"
+            title="Штрих-код товара"
+            aria-label="Штрих-код товара"
+            aria-pressed={showBarcode}
+            onClick={() => setShowBarcode(!showBarcode)}
+          >
+            <QrCode className="size-4" />
           </Button>
         </div>
 
