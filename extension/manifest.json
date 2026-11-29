@@ -10,15 +10,9 @@
     "96": "assets/icons/96.png",
     "128": "assets/icons/128.png"
   },
-  "permissions": [
-    "scripting",
-    "storage",
-    "tabs"
-  ],
-  "host_permissions": [
-    "http://127.0.0.1/*",
-    "https://printnum.s3.cloud.ru/*"
-  ],
+  "permissions": ["storage", "tabs"],
+  "host_permissions": ["http://127.0.0.1/*", "https://printnum.s3.cloud.ru/*"],
+
   "action": {
     "default_title": "PrintNum",
     "default_popup": "src/popup/index.html"
@@ -26,11 +20,10 @@
   "background": {
     "service_worker": "src/background/index.js"
   },
+
   "content_scripts": [
     {
-      "matches": [
-        "https://turbo-pvz.ozon.ru/*"
-      ],
+      "matches": ["https://turbo-pvz.ozon.ru/*"],
       "js": [
         "src/content/shared/config.js",
         "src/content/shared/storage.js",
@@ -53,6 +46,12 @@
         "src/content/features/navigation/hide-returns.js",
         "src/content/features/banners/hide-banner.js"
       ]
+    },
+    {
+      "matches": ["https://turbo-pvz.ozon.ru/*"],
+      "js": ["src/content/shared/network-page.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
     }
   ]
 }
