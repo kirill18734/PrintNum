@@ -64,8 +64,8 @@ def prepare_label_data(text, config):
         "force_left_header": force_left_header,
         "header_bold": header_bold,
         "is_bold": is_bold,
-        "main_underlined": True if show_header and expand > 0 else not (show_header and header_bold),
-        "header_underlined": not (show_header and expand > 0),
+        "main_underlined": True if show_header and is_expand_threshold else not (show_header and header_bold),
+        "header_underlined": not (show_header and is_expand_threshold),
     }
 
 
