@@ -92,7 +92,7 @@ Windows GDI / Print Spooler
 - **ОС:** Windows 10 или Windows 11, 64-bit.
 - **Python:** 3.10 или новее.
 - **Оборудование:** принтер, установленный в Windows и имеющий совместимый драйвер GDI/WinSpool.
-- **Основные зависимости:** Flask, Flask-CORS, pywin32, Pillow, fontTools и zxing-cpp (генерация Data Matrix). Полные версии зависимостей указаны в `requirements.txt`.
+- **Основные зависимости:** Flask, Flask-CORS, pywin32, Pillow, fontTools и pyStrich (генерация Data Matrix). Полные версии зависимостей указаны в `requirements.txt`.
 
 ## Скачать папку backend
 
