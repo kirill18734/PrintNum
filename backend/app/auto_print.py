@@ -297,7 +297,7 @@ def print_text(text, barcode=None, on_prepared=None):
                     force_left=data["force_left_header"],
                     font_name=font_name,
                     is_bold=data["header_bold"],
-                    is_underlined=True,
+                    is_underlined=False,
                 )
 
             opt_h = draw_main_text(
@@ -310,7 +310,7 @@ def print_text(text, barcode=None, on_prepared=None):
                 reserved_right=reserved_right,
                 normal_suffix=data["normal_suffix"],
                 suffix_underlined=not data["is_bold"],
-                is_underlined=not (data["show_header"] and data["header_bold"]),
+                is_underlined=True,
             )
 
             hdc.EndPage()
