@@ -167,8 +167,8 @@ def draw_data_matrix(hdc, value, sizes):
     )
 
     code_size = min(
-        int(sizes["height_px"] * 0.28),
-        int(sizes["width_px"] * 0.25),
+        int(sizes["height_px"] * 0.22),
+        int(sizes["width_px"] * 0.16),
     )
     if code_size <= 0:
         raise ValueError("Недостаточно места для Data Matrix")
