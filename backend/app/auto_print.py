@@ -1,5 +1,8 @@
 import win32ui
 import win32con
+from io import BytesIO
+
+from PIL import Image, ImageWin
 
 from app.config import load_config
 from app.resources import resource_session
@@ -93,11 +96,12 @@ def draw_header(hdc, text, sizes, force_left, font_name="Arial"):
 def draw_main_text(
     hdc, text, sizes, y_start,
     is_underlined, is_bold,
-    font_name="Arial"
+    font_name="Arial", reserved_right=0
 ):
     """Рисует центральный текст с подбором оптимального размера."""
 
     available_h = sizes["height_px"] - y_start - sizes["margin_y"]
+    available_w = max(1, sizes["max_allowed_w"] - reserved_right)
     optimal_height = 10
 
     font_weight = (
@@ -120,7 +124,7 @@ def draw_main_text(
             
 
         if (
-            width > sizes["max_allowed_w"]
+            width > available_w
             or height > available_h
         ):
             optimal_height -= 1
@@ -138,7 +142,7 @@ def draw_main_text(
     previous_font = hdc.SelectObject(final_font)
     try:
         text_w, text_h = hdc.GetTextExtent(text)
-        x = (sizes["width_px"] - text_w) // 2
+        x = sizes["margin_x"] + (available_w - text_w) // 2
         y = y_start + (available_h - text_h) // 2
         hdc.TextOut(x, y, text)
         return optimal_height
@@ -148,7 +152,47 @@ def draw_main_text(
 
 
 
-def print_text(text, on_prepared=None):
+def draw_data_matrix(hdc, value, sizes):
+    """Генерирует Data Matrix и размещает его в правом верхнем углу."""
+    from pylibdmtx.pylibdmtx import encode
+
+    encoded = encode(
+        value.encode("utf-8"),
+        margin=1,
+        module_size=1,
+    )
+
+    image = Image.frombytes(
+        "RGB",
+        (encoded.width, encoded.height),
+        encoded.pixels,
+    )
+
+    code_size = min(
+        int(sizes["height_px"] * 0.28),
+        int(sizes["width_px"] * 0.25),
+    )
+    if code_size <= 0:
+        raise ValueError("Недостаточно места для Data Matrix")
+
+    image.thumbnail(
+        (code_size, code_size),
+        Image.Resampling.NEAREST,
+    )
+
+    x = sizes["width_px"] - sizes["margin_x"] - image.width
+    y = sizes["margin_y"]
+
+    ImageWin.Dib(image).draw(
+        hdc.GetHandleOutput(),
+        (x, y, x + image.width, y + image.height),
+    )
+
+    # Оставляем свободную область под кодом, чтобы текст не заходил на него.
+    return image.width + max(1, sizes["margin_x"] // 2)
+
+
+def print_text(text, barcode=None, on_prepared=None):
     """Главная функция автоматической печати.
 
     on_prepared вызывается после подготовки текста и до отправки этикетки на печать.
@@ -215,6 +259,10 @@ def print_text(text, on_prepared=None):
                 config.get("opacity", 100),
             )
 
+            reserved_right = 0
+            if config.get("showBarcode", True) and barcode:
+                reserved_right = draw_data_matrix(hdc, str(barcode), sizes)
+
             y_start_center = sizes["margin_y"]
 
             if data["show_header"] and data["header_text"]:
@@ -234,6 +282,7 @@ def print_text(text, on_prepared=None):
                 is_underlined=True,
                 is_bold=data["is_bold"],
                 font_name=font_name,
+                reserved_right=reserved_right,
             )
 
             hdc.EndPage()
