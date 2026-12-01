@@ -278,13 +278,13 @@ export default function PreviewPaper({
         <img
           src={`data:image/svg+xml,${encodeURIComponent(barcodePreviewSvg)}`}
           alt="Data Matrix, пример 123"
-          className="absolute right-1 top-1 z-20 size-[26.4px] object-contain"
+          className="absolute right-1 top-1 z-20 size-[31.68px] object-contain"
         />
       )}
 
       {/* Содержимое этикетки */}
       <div
-        className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${mode === "autoprint" && showBarcode ? "pr-6" : ""}`}
+        className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${mode === "autoprint" && showBarcode ? "pr-8" : ""}`}
       >
         {/* Режим автоматической печати */}
         {mode === "autoprint" ? (
@@ -366,12 +366,12 @@ export default function PreviewPaper({
         <img
           src={`data:image/svg+xml,${encodeURIComponent(barcodePreviewSvg)}`}
           alt="Data Matrix, пример 123"
-          className="absolute right-1 top-1 z-20 size-[22px] object-contain"
+          className="absolute right-1 top-1 z-20 size-[26.4px] object-contain"
         />
       )}
 
       <div
-        className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${showBarcode ? "pr-6" : ""}`}
+        className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${showBarcode ? "pr-8" : ""}`}
       >
         <div className="flex justify-start items-center w-full h-[0.5rem] shrink-0">
           <span className={`text-[0.6rem] decoration-2  font-medium`}>
