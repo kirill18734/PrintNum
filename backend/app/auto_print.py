@@ -188,6 +188,7 @@ def draw_data_matrix(hdc, value, sizes):
     """Генерирует Data Matrix и размещает его в правом верхнем углу."""
     from pystrich.datamatrix import DataMatrixData, DataMatrixEncoder
 
+    payload = DataMatrixData(value, auto_encoding=True)
     cell_size = 3
     image = DataMatrixEncoder(payload).get_pilimage(cellsize=cell_size).convert("RGB")
 
