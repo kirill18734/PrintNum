@@ -284,7 +284,7 @@ export default function PreviewPaper({
 
       {/* Содержимое этикетки */}
       <div
-        className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${mode === "autoprint" && showBarcode ? "pr-6" : ""}`}
+        className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${mode === "autoprint" && showBarcode ? "pr-[40%]" : ""}`}
       >
         {/* Режим автоматической печати */}
         {mode === "autoprint" ? (
@@ -371,10 +371,10 @@ export default function PreviewPaper({
       )}
 
       <div
-        className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${showBarcode ? "pr-6" : ""}`}
+        className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${mode === "autoprint" && showBarcode ? "pr-[40%]" : ""}`}
       >
         <div className="flex justify-start items-center w-full h-[0.5rem] shrink-0">
-          <span className={`text-[0.6rem] decoration-2  font-medium`}>
+          <span className="max-w-[60%] truncate text-[0.6rem] font-medium decoration-2">
             {expandNumber}−
           </span>
         </div>
