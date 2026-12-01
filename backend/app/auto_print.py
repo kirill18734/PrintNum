@@ -185,7 +185,7 @@ def draw_main_text(
 
 
 def draw_data_matrix(hdc, value, sizes):
-    """Генерирует Data Matrix на 32% крупнее прежнего и сдвигает к углу."""
+    """Генерирует Data Matrix на 25,4% крупнее прежнего и сдвигает к углу."""
     from pystrich.datamatrix import DataMatrixData, DataMatrixEncoder
 
     image = (
@@ -210,7 +210,7 @@ def draw_data_matrix(hdc, value, sizes):
     # и увеличиваем его суммарно на 32% (ещё на 10% относительно текущего размера), включая этикетки, где код раньше
     # ограничивался размером самой матрицы, а не размерами бумаги.
     previous_size = min(image.width, image.height, base_code_size)
-    target_size = max(1, round(previous_size * 1.32))
+    target_size = max(1, round(previous_size * 1.254))
 
     # Уменьшаем поля до половины стандартного отступа — код ближе к
     # верхнему правому углу, но остаётся внутри области печати.
