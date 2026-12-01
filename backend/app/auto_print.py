@@ -199,10 +199,14 @@ def draw_data_matrix(hdc, value, sizes):
     if code_size <= 0:
         raise ValueError("Недостаточно места для Data Matrix")
 
-    image.thumbnail(
-        (code_size, code_size),
-        Image.Resampling.NEAREST,
-    )
+    # thumbnail() only shrinks images; resize() also enlarges smaller source codes.
+    source_ratio = image.width / image.height
+    if source_ratio >= 1:
+        target_size = (code_size, max(1, round(code_size / source_ratio)))
+    else:
+        target_size = (max(1, round(code_size * source_ratio)), code_size)
+
+    image = image.resize(target_size, Image.Resampling.NEAREST)
 
     x = sizes["width_px"] - sizes["margin_x"] - image.width
     y = sizes["margin_y"]
