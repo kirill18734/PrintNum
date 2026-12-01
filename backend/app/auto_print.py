@@ -71,17 +71,36 @@ def prepare_label_data(text, config):
 
 def draw_header(
     hdc, text, sizes, force_left, font_name="Arial", is_bold=False,
-    is_underlined=False
+    is_underlined=False, reserved_right=0
 ):
-    """Рисует верхний колонтитул с настройкой начертания."""
+    """Рисует верхний колонтитул, не заходя в область Data Matrix."""
+
+    available_w = max(1, sizes["max_allowed_w"] - reserved_right)
+    font_height = max(1, int(sizes["height_px"] * 0.20))
+
+    while font_height > 1:
+        font_top = win32ui.CreateFont({
+            "name": font_name,
+            "height": font_height,
+            "weight": win32con.FW_BOLD if is_bold else win32con.FW_NORMAL,
+            "underline": 1 if is_underlined else 0,
+        })
+        previous_font = hdc.SelectObject(font_top)
+        try:
+            text_w, text_h = hdc.GetTextExtent(text)
+        finally:
+            hdc.SelectObject(previous_font)
+
+        if text_w <= available_w:
+            break
+        font_height -= 1
 
     font_top = win32ui.CreateFont({
         "name": font_name,
-        "height": int(sizes["height_px"] * 0.20),
+        "height": font_height,
         "weight": win32con.FW_BOLD if is_bold else win32con.FW_NORMAL,
         "underline": 1 if is_underlined else 0,
     })
-
     previous_font = hdc.SelectObject(font_top)
     try:
         text_w, text_h = hdc.GetTextExtent(text)
@@ -325,6 +344,7 @@ def print_text(text, barcode=None, on_prepared=None):
                     font_name=font_name,
                     is_bold=data["header_bold"],
                     is_underlined=False,
+                    reserved_right=reserved_right,
                 )
 
             opt_h = draw_main_text(
