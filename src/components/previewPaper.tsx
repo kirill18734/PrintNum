@@ -266,7 +266,7 @@ export default function PreviewPaper({
 
   const autoPrintContent = (isSwapped = false) => {
     const hasId = idNum;
-    const mainRatio = isSwapped ? 30 : 70;
+    const mainRatio = isSwapped ? 20 : 80;
     const idRatio = 100 - mainRatio;
     const textArea = (
       <div className="flex min-w-0 min-h-0 flex-1 flex-col items-center justify-center overflow-hidden">
@@ -278,7 +278,7 @@ export default function PreviewPaper({
             >
               <FittedText fontFamilyKey={font}>
                 <span className={`underline decoration-2 ${bold ? "font-bold" : "font-medium"}`}>
-                  123
+                  {isSwapped ? "123-" : "123"}
                 </span>
               </FittedText>
             </div>
@@ -288,7 +288,7 @@ export default function PreviewPaper({
             >
               <FittedText fontFamilyKey={font}>
                 <span className={`font-medium ${bold ? "" : "underline decoration-2"}`}>
-                  −47
+                  {isSwapped ? "47" : "-47"}
                 </span>
               </FittedText>
             </div>
@@ -335,14 +335,6 @@ export default function PreviewPaper({
         bg-white text-black shadow-sm overflow-hidden`}
     >
       {backgroundLayer}
-      {mode === "autoprint" && showBarcode && barcodePreviewSvg && (
-        <img
-          src={`data:image/svg+xml,${encodeURIComponent(barcodePreviewSvg)}`}
-          alt="Data Matrix, пример из 20 цифр"
-          className="absolute right-[2.5%] top-[2.5%] z-20 h-auto w-[28%] aspect-square object-contain"
-        />
-      )}
-
       {/* Содержимое этикетки */}
       {mode === "autoprint" ? (
         autoPrintContent(false)
