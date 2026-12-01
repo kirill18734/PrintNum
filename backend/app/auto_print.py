@@ -184,56 +184,62 @@ def draw_main_text(
     return optimal_height
 
 
-def draw_qr_code(hdc, value, sizes):
-    """Генерирует QR-код и размещает его в правом верхнем углу."""
-    import qrcode
-    from qrcode.constants import ERROR_CORRECT_M
+def draw_data_matrix(hdc, value, sizes):
+    """Генерирует Data Matrix на 20% крупнее прежнего и сдвигает к углу."""
+    from pystrich.datamatrix import DataMatrixData, DataMatrixEncoder
 
-    code_size = min(
+    image = (
+        DataMatrixEncoder(
+            DataMatrixData(str(value), auto_encoding=True)
+        )
+        .get_pilimage(cellsize=3)
+        .convert("RGB")
+    )
+
+    # Ограничения рассчитываются от реальных размеров этикетки в пикселях,
+    # поэтому масштаб автоматически адаптируется к формату бумаги и DPI.
+    base_code_size = min(
         int(sizes["height_px"] * 0.374),
         int(sizes["width_px"] * 0.272),
     )
 
-    if code_size <= 0:
-        raise ValueError("Недостаточно места для QR-кода")
+    if base_code_size <= 0:
+        raise ValueError("Недостаточно места для Data Matrix")
 
-    qr = qrcode.QRCode(
-        version=None,
-        error_correction=ERROR_CORRECT_M,
-        box_size=1,
-        border=4,
+    # Повторяем прежний размер, который фактически выводился на печать,
+    # и увеличиваем его ровно на 20%, включая этикетки, где код раньше
+    # ограничивался размером самой матрицы, а не размерами бумаги.
+    previous_size = min(image.width, image.height, base_code_size)
+    target_size = max(1, round(previous_size * 1.20))
+
+    # Уменьшаем поля до половины стандартного отступа — код ближе к
+    # верхнему правому углу, но остаётся внутри области печати.
+    edge_x = max(1, sizes["margin_x"] // 2)
+    edge_y = max(1, sizes["margin_y"] // 2)
+    max_fitting_size = min(
+        sizes["width_px"] - edge_x,
+        sizes["height_px"] - edge_y,
     )
-    value = str(value)
-    if value.isdigit():
-        # Цифровой режим QR существенно компактнее байтового для номеров ячеек.
-        from qrcode.util import QRData, MODE_NUMBER
-        qr.add_data(QRData(value, mode=MODE_NUMBER))
-    else:
-        qr.add_data(value, optimize=0)
-    qr.make(fit=True)
+    target_size = min(target_size, max_fitting_size)
 
-    # Сохраняем целое число печатных точек на модуль:
-    # не масштабируем готовый QR-код дробно и не сглаживаем его.
-    total_modules = qr.modules_count + 2 * qr.border
-    module_size = code_size // total_modules
-    if module_size < 1:
-        raise ValueError("Недостаточно места для QR-кода с тихой зоной")
+    if target_size <= 0:
+        raise ValueError("Недостаточно места для Data Matrix")
 
-    qr.box_size = module_size
-    image = qr.make_image(
-        fill_color="black",
-        back_color="white",
-    ).convert("RGB")
+    if image.size != (target_size, target_size):
+        image = image.resize(
+            (target_size, target_size),
+            Image.Resampling.NEAREST,
+        )
 
-    x = sizes["width_px"] - sizes["margin_x"] - image.width
-    y = sizes["margin_y"]
+    x = sizes["width_px"] - edge_x - image.width
+    y = edge_y
 
     ImageWin.Dib(image).draw(
         hdc.GetHandleOutput(),
         (x, y, x + image.width, y + image.height),
     )
 
-    # Оставляем свободную область под кодом, чтобы текст не заходил на него.
+    # Текст по-прежнему резервирует место справа от основного содержимого.
     return image.width + max(1, sizes["margin_x"] // 2)
 
 
@@ -306,7 +312,7 @@ def print_text(text, barcode=None, on_prepared=None):
 
             reserved_right = 0
             if config.get("showBarcode", True) and barcode:
-                reserved_right = draw_qr_code(hdc, str(barcode), sizes)
+                reserved_right = draw_data_matrix(hdc, str(barcode), sizes)
 
             y_start_center = sizes["margin_y"]
 
