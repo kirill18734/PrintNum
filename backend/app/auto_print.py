@@ -10,211 +10,175 @@ from app.utils import clear_printer_queue, find_excluded_rule, calculate_dimensi
 
 
 def prepare_label_data(text, config):
-    """Подготавливает текст и параметры форматирования этикетки."""
+    """Подготавливает основной текст, ID и режим автоперестановки."""
     id_num = config.get("idNum", True)
     expand_value = config.get("expand", "")
     try:
         expand = int(str(expand_value).strip() or 0)
     except (TypeError, ValueError):
         expand = 0
+
     bold = config.get("bold", False)
-
-    raw_main, _, raw_header = text.partition("-")
-
-    main_text = raw_main
-    normal_suffix = ""
-    header_text = ""
-    show_header = False
-    force_left_header = False
-    header_bold = False
-    is_bold = bold
+    raw_main, separator, raw_id = text.partition("-")
+    has_id = bool(separator and raw_id and id_num)
 
     if raw_main.strip().casefold() == "ozon полка":
-        main_text = f"П-{raw_header}"
+        return {
+            "main_text": f"П-{raw_id}" if raw_id else raw_main,
+            "id_text": "",
+            "is_swapped": False,
+            "is_bold": bold,
+        }
 
-    else:
-        main_text_val = int(raw_main) if raw_main.isdigit() else 0
-        is_kgt = raw_main.upper() == "КГТ"
-
-        is_swapped = (
-                (expand > 0 and main_text_val >= expand)
-                or is_kgt
-        )
-
-        if is_swapped:
-            # Основной номер переносится в верхний колонтитул,
-            # а ID остаётся в центральной области обычным шрифтом.
-            main_text = raw_header
-            header_text = f"{raw_main}-"
-            show_header = True
-            force_left_header = True
-            header_bold = bold
-            is_bold = False
-
-        else:
-            # Основной номер и ID рисуются раздельно, чтобы
-            # настройка жирности не затрагивала ID.
-            main_text = raw_main
-            if raw_header and id_num:
-                normal_suffix = f"-{raw_header}"
+    main_value = int(raw_main) if raw_main.isdigit() else 0
+    is_swapped = (
+        (expand > 0 and main_value >= expand)
+        or raw_main.upper() == "КГТ"
+    )
 
     return {
-        "main_text": main_text,
-        "normal_suffix": normal_suffix,
-        "header_text": header_text,
-        "show_header": show_header,
-        "force_left_header": force_left_header,
-        "header_bold": header_bold,
-        "is_bold": is_bold,
+        "main_text": raw_main,
+        "id_text": raw_id if has_id else "",
+        "is_swapped": is_swapped and has_id,
+        "is_bold": bold,
     }
 
 
-def draw_header(
-    hdc, text, sizes, force_left, font_name="Arial", is_bold=False,
-    is_underlined=False
+def draw_text_in_area(
+    hdc, text, area, font_name="Arial", is_bold=False, is_underlined=False
 ):
-    """Рисует верхний колонтитул с настройкой начертания."""
+    """Максимально вписывает одну строку в заданную прямоугольную область."""
+    x, y, width, height = area
+    if not text or width <= 0 or height <= 0:
+        return
 
-    font_top = win32ui.CreateFont({
-        "name": font_name,
-        "height": int(sizes["height_px"] * 0.20),
-        "weight": win32con.FW_BOLD if is_bold else win32con.FW_NORMAL,
-        "underline": 1 if is_underlined else 0,
-    })
+    max_font_height = max(1, int(height))
+    selected_height = 1
 
-    previous_font = hdc.SelectObject(font_top)
-    try:
-        text_w, text_h = hdc.GetTextExtent(text)
-        x = (
-            sizes["margin_x"]
-            if force_left
-            else sizes["width_px"] - text_w - sizes["margin_x"]
-        )
-        y = sizes["margin_y"]
-        hdc.TextOut(x, y, text)
-        return y + text_h
-    finally:
-        hdc.SelectObject(previous_font)
-
-
-
-def draw_main_text(
-    hdc, text, sizes, y_start,
-    is_underlined, is_bold,
-    font_name="Arial", reserved_right=0, normal_suffix="",
-    suffix_underlined=True
-):
-    """Рисует основной текст и обычный ID с подбором общего размера."""
-
-    available_h = sizes["height_px"] - y_start - sizes["margin_y"]
-    available_w = max(1, sizes["max_allowed_w"] - reserved_right)
-
-    def select_font(height, bold, underlined):
+    def make_font(font_height):
         return win32ui.CreateFont({
             "name": font_name,
-            "height": height,
-            "weight": win32con.FW_BOLD if bold else win32con.FW_NORMAL,
-            "underline": 1 if underlined else 0,
+            "height": font_height,
+            "weight": win32con.FW_BOLD if is_bold else win32con.FW_NORMAL,
+            "underline": 1 if is_underlined else 0,
         })
 
-    optimal_height = 10
-
-    while True:
-        main_font = select_font(optimal_height, is_bold, is_underlined)
-        previous_font = hdc.SelectObject(main_font)
+    low, high = 1, max_font_height
+    while low <= high:
+        candidate = (low + high) // 2
+        font = make_font(candidate)
+        previous_font = hdc.SelectObject(font)
         try:
-            main_width, main_height = hdc.GetTextExtent(text)
+            text_width, text_height = hdc.GetTextExtent(text)
         finally:
             hdc.SelectObject(previous_font)
 
-        suffix_width = 0
-        suffix_height = 0
-        if normal_suffix:
-            suffix_font = select_font(optimal_height, False, suffix_underlined)
-            previous_font = hdc.SelectObject(suffix_font)
-            try:
-                suffix_width, suffix_height = hdc.GetTextExtent(normal_suffix)
-            finally:
-                hdc.SelectObject(previous_font)
+        if text_width <= width and text_height <= height:
+            selected_height = candidate
+            low = candidate + 1
+        else:
+            high = candidate - 1
 
-        total_width = main_width + suffix_width
-        total_height = max(main_height, suffix_height)
-
-        if total_width > available_w or total_height > available_h:
-            optimal_height -= 1
-            break
-
-        optimal_height += 1
-
-    main_font = select_font(optimal_height, is_bold, is_underlined)
-    previous_font = hdc.SelectObject(main_font)
+    font = make_font(selected_height)
+    previous_font = hdc.SelectObject(font)
     try:
-        main_width, main_height = hdc.GetTextExtent(text)
+        text_width, text_height = hdc.GetTextExtent(text)
+        draw_x = x + max(0, (width - text_width) // 2)
+        draw_y = y + max(0, (height - text_height) // 2)
+        hdc.TextOut(draw_x, draw_y, text)
     finally:
         hdc.SelectObject(previous_font)
 
-    suffix_width = 0
-    suffix_height = 0
-    if normal_suffix:
-        suffix_font = select_font(optimal_height, False, suffix_underlined)
-        previous_font = hdc.SelectObject(suffix_font)
-        try:
-            suffix_width, suffix_height = hdc.GetTextExtent(normal_suffix)
-        finally:
-            hdc.SelectObject(previous_font)
 
-    total_width = main_width + suffix_width
-    total_height = max(main_height, suffix_height)
-    x = sizes["margin_x"] + (available_w - total_width) // 2
-    y = y_start + (available_h - total_height) // 2
+def draw_label_text(hdc, data, sizes, font_name, has_data_matrix):
+    """Располагает основной текст и ID в областях 70/30 или 30/70."""
+    margin_x = sizes["margin_x"]
+    margin_y = sizes["margin_y"]
+    full_width = sizes["width_px"] - margin_x * 2
+    full_height = sizes["height_px"] - margin_y * 2
 
-    previous_font = hdc.SelectObject(main_font)
-    try:
-        hdc.TextOut(x, y, text)
-    finally:
-        hdc.SelectObject(previous_font)
+    if has_data_matrix:
+        # Этикетка делится вертикально: слева 65% для текста, справа 35% для кода.
+        text_width = int(sizes["width_px"] * 0.65) - margin_x
+    else:
+        text_width = full_width
 
-    if normal_suffix:
-        previous_font = hdc.SelectObject(suffix_font)
-        try:
-            hdc.TextOut(x + main_width, y, normal_suffix)
-        finally:
-            hdc.SelectObject(previous_font)
+    text_width = max(1, min(full_width, text_width))
+    text_x = margin_x
+    text_y = margin_y
 
-    return optimal_height
+    main_text = data["main_text"]
+    id_text = data["id_text"]
+    is_bold = data["is_bold"]
+    id_underlined = not is_bold
+
+    if not id_text:
+        draw_text_in_area(
+            hdc, main_text,
+            (text_x, text_y, text_width, full_height),
+            font_name=font_name,
+            is_bold=is_bold,
+            is_underlined=True,
+        )
+        return
+
+    # В обычном режиме основной текст занимает 70%, ID — 30%.
+    # При автоперестановке эти доли меняются местами.
+    main_ratio = 0.30 if data["is_swapped"] else 0.70
+    main_height = int(full_height * main_ratio)
+    id_height = full_height - main_height
+
+    draw_text_in_area(
+        hdc, main_text,
+        (text_x, text_y, text_width, main_height),
+        font_name=font_name,
+        is_bold=is_bold,
+        is_underlined=True,
+    )
+    draw_text_in_area(
+        hdc, id_text,
+        (text_x, text_y + main_height, text_width, id_height),
+        font_name=font_name,
+        is_bold=False,
+        is_underlined=id_underlined,
+    )
 
 
 def draw_data_matrix(hdc, value, sizes):
-    """Генерирует Data Matrix и размещает его в правом верхнем углу."""
+    """Рисует Data Matrix по центру правой 35-процентной зоны этикетки."""
     from pystrich.datamatrix import DataMatrixData, DataMatrixEncoder
 
-    payload = DataMatrixData(value, auto_encoding=True)
-    image = DataMatrixEncoder(payload).get_pilimage(cellsize=3).convert("RGB")
-
-    code_size = min(
-    int(sizes["height_px"] * 0.374),
-    int(sizes["width_px"] * 0.272),
+    image = (
+        DataMatrixEncoder(
+            DataMatrixData(str(value), auto_encoding=True)
+        )
+        .get_pilimage(cellsize=3)
+        .convert("RGB")
     )
 
-    if code_size <= 0:
+    right_x = int(sizes["width_px"] * 0.65)
+    right_width = sizes["width_px"] - right_x
+    edge_x = max(1, sizes["margin_x"] // 2)
+    edge_y = max(1, sizes["margin_y"] // 2)
+    available_width = max(1, right_width - edge_x * 2)
+    available_height = max(1, sizes["height_px"] - edge_y * 2)
+    target_size = min(available_width, available_height)
+
+    if target_size <= 0:
         raise ValueError("Недостаточно места для Data Matrix")
 
-    image.thumbnail(
-        (code_size, code_size),
+    image = image.resize(
+        (target_size, target_size),
         Image.Resampling.NEAREST,
     )
 
-    x = sizes["width_px"] - sizes["margin_x"] - image.width
-    y = sizes["margin_y"]
+    x = right_x + (right_width - image.width) // 2
+    y = (sizes["height_px"] - image.height) // 2
 
     ImageWin.Dib(image).draw(
         hdc.GetHandleOutput(),
         (x, y, x + image.width, y + image.height),
     )
-
-    # Оставляем свободную область под кодом, чтобы текст не заходил на него.
-    return image.width + max(1, sizes["margin_x"] // 2)
-
 
 def print_text(text, barcode=None, on_prepared=None):
     """Главная функция автоматической печати.
@@ -283,34 +247,18 @@ def print_text(text, barcode=None, on_prepared=None):
                 config.get("opacity", 100),
             )
 
-            reserved_right = 0
-            if config.get("showBarcode", True) and barcode:
-                reserved_right = draw_data_matrix(hdc, str(barcode), sizes)
+            has_data_matrix = bool(
+                config.get("showBarcode", True) and barcode
+            )
+            if has_data_matrix:
+                draw_data_matrix(hdc, str(barcode), sizes)
 
-            y_start_center = sizes["margin_y"]
-
-            if data["show_header"] and data["header_text"]:
-                y_start_center = draw_header(
-                    hdc,
-                    text=data["header_text"],
-                    sizes=sizes,
-                    force_left=data["force_left_header"],
-                    font_name=font_name,
-                    is_bold=data["header_bold"],
-                    is_underlined=False,
-                )
-
-            opt_h = draw_main_text(
+            draw_label_text(
                 hdc,
-                text=data["main_text"],
-                sizes=sizes,
-                y_start=y_start_center,
-                is_bold=data["is_bold"],
-                font_name=font_name,
-                reserved_right=reserved_right,
-                normal_suffix=data["normal_suffix"],
-                suffix_underlined=not data["is_bold"],
-                is_underlined=True,
+                data,
+                sizes,
+                font_name,
+                has_data_matrix,
             )
 
             hdc.EndPage()
