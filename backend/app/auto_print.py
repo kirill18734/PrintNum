@@ -184,25 +184,40 @@ def draw_main_text(
     return optimal_height
 
 
-def draw_data_matrix(hdc, value, sizes):
-    """Генерирует Data Matrix и размещает его в правом верхнем углу."""
-    from pystrich.datamatrix import DataMatrixData, DataMatrixEncoder
-
-    payload = DataMatrixData(value, auto_encoding=True)
-    image = DataMatrixEncoder(payload).get_pilimage(cellsize=3).convert("RGB")
+def draw_qr_code(hdc, value, sizes):
+    """Генерирует QR-код и размещает его в правом верхнем углу."""
+    import qrcode
+    from qrcode.constants import ERROR_CORRECT_M
 
     code_size = min(
-    int(sizes["height_px"] * 0.374),
-    int(sizes["width_px"] * 0.272),
+        int(sizes["height_px"] * 0.374),
+        int(sizes["width_px"] * 0.272),
     )
 
     if code_size <= 0:
-        raise ValueError("Недостаточно места для Data Matrix")
+        raise ValueError("Недостаточно места для QR-кода")
 
-    image.thumbnail(
-        (code_size, code_size),
-        Image.Resampling.NEAREST,
+    qr = qrcode.QRCode(
+        version=None,
+        error_correction=ERROR_CORRECT_M,
+        box_size=1,
+        border=4,
     )
+    qr.add_data(str(value), optimize=0)
+    qr.make(fit=True)
+
+    # Сохраняем целое число печатных точек на модуль:
+    # не масштабируем готовый QR-код дробно и не сглаживаем его.
+    total_modules = qr.modules_count + 2 * qr.border
+    module_size = code_size // total_modules
+    if module_size < 1:
+        raise ValueError("Недостаточно места для QR-кода с тихой зоной")
+
+    qr.box_size = module_size
+    image = qr.make_image(
+        fill_color="black",
+        back_color="white",
+    ).convert("RGB")
 
     x = sizes["width_px"] - sizes["margin_x"] - image.width
     y = sizes["margin_y"]
@@ -285,7 +300,7 @@ def print_text(text, barcode=None, on_prepared=None):
 
             reserved_right = 0
             if config.get("showBarcode", True) and barcode:
-                reserved_right = draw_data_matrix(hdc, str(barcode), sizes)
+                reserved_right = draw_qr_code(hdc, str(barcode), sizes)
 
             y_start_center = sizes["margin_y"]
 
