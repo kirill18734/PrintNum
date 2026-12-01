@@ -188,24 +188,31 @@ def draw_data_matrix(hdc, value, sizes):
     """Генерирует Data Matrix и размещает его в правом верхнем углу."""
     from pystrich.datamatrix import DataMatrixData, DataMatrixEncoder
 
-    payload = DataMatrixData(value, auto_encoding=True)
-    image = DataMatrixEncoder(payload).get_pilimage(cellsize=3).convert("RGB")
+    cell_size = 3
+    image = DataMatrixEncoder(payload).get_pilimage(cellsize=cell_size).convert("RGB")
 
     code_size = min(
-    int(sizes["height_px"] * 0.444312),
-    int(sizes["width_px"] * 0.323136),
+        int(sizes["height_px"] * 0.444312),
+        int(sizes["width_px"] * 0.323136),
     )
 
     if code_size <= 0:
         raise ValueError("Недостаточно места для Data Matrix")
 
-    # thumbnail() only shrinks images; resize() also enlarges smaller source codes.
-    source_ratio = image.width / image.height
-    if source_ratio >= 1:
-        target_size = (code_size, max(1, round(code_size / source_ratio)))
-    else:
-        target_size = (max(1, round(code_size * source_ratio)), code_size)
+    # Масштабируем целыми шагами по модулю. При произвольном размере
+    # ресайз может дать соседним модулям разную ширину в пикселях,
+    # из-за чего маленький Data Matrix становится сложнее сканировать.
+    modules_w = max(1, round(image.width / cell_size))
+    modules_h = max(1, round(image.height / cell_size))
+    module_pixels = code_size // max(modules_w, modules_h)
 
+    if module_pixels < 1:
+        raise ValueError("Недостаточно места для Data Matrix")
+
+    target_size = (
+        modules_w * module_pixels,
+        modules_h * module_pixels,
+    )
     image = image.resize(target_size, Image.Resampling.NEAREST)
 
     x = sizes["width_px"] - sizes["margin_x"] - image.width
