@@ -36,10 +36,11 @@ def prepare_label_data(text, config):
         or raw_main.upper() == "КГТ"
     )
 
+    is_swapped = is_swapped and has_id
     return {
-        "main_text": raw_main,
-        "id_text": raw_id if has_id else "",
-        "is_swapped": is_swapped and has_id,
+        "main_text": f"{raw_main}-" if is_swapped else raw_main,
+        "id_text": raw_id if is_swapped else (f"-{raw_id}" if has_id else ""),
+        "is_swapped": is_swapped,
         "is_bold": bold,
     }
 
@@ -122,9 +123,9 @@ def draw_label_text(hdc, data, sizes, font_name, has_data_matrix):
         )
         return
 
-    # В обычном режиме основной текст занимает 70%, ID — 30%.
+    # В обычном режиме основной текст занимает 80%, ID — 20%.
     # При автоперестановке эти доли меняются местами.
-    main_ratio = 0.30 if data["is_swapped"] else 0.70
+    main_ratio = 0.20 if data["is_swapped"] else 0.80
     main_height = int(full_height * main_ratio)
     id_height = full_height - main_height
 
