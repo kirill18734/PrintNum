@@ -278,7 +278,7 @@ export default function PreviewPaper({
         <img
           src={`data:image/svg+xml,${encodeURIComponent(barcodePreviewSvg)}`}
           alt="Data Matrix, пример 123"
-          className="absolute right-1 top-1 z-20 size-[31.68px] object-contain"
+          className="absolute right-1 top-1 z-20 size-[28.512px] object-contain"
         />
       )}
 
@@ -366,7 +366,7 @@ export default function PreviewPaper({
         <img
           src={`data:image/svg+xml,${encodeURIComponent(barcodePreviewSvg)}`}
           alt="Data Matrix, пример 123"
-          className="absolute right-1 top-1 z-20 size-[26.4px] object-contain"
+          className="absolute right-1 top-1 z-20 size-[23.76px] object-contain"
         />
       )}
 

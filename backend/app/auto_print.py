@@ -192,8 +192,8 @@ def draw_data_matrix(hdc, value, sizes):
     image = DataMatrixEncoder(payload).get_pilimage(cellsize=3).convert("RGB")
 
     code_size = min(
-    int(sizes["height_px"] * 0.49368),
-    int(sizes["width_px"] * 0.35904),
+    int(sizes["height_px"] * 0.444312),
+    int(sizes["width_px"] * 0.323136),
     )
 
     if code_size <= 0:
