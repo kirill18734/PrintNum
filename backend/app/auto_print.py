@@ -203,7 +203,13 @@ def draw_qr_code(hdc, value, sizes):
         box_size=1,
         border=4,
     )
-    qr.add_data(str(value), optimize=0)
+    value = str(value)
+    if value.isdigit():
+        # Цифровой режим QR существенно компактнее байтового для номеров ячеек.
+        from qrcode.util import QRData, MODE_NUMBER
+        qr.add_data(QRData(value, mode=MODE_NUMBER))
+    else:
+        qr.add_data(value, optimize=0)
     qr.make(fit=True)
 
     # Сохраняем целое число печатных точек на модуль:
