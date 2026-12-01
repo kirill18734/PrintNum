@@ -186,7 +186,7 @@ export default function PreviewPaper({
     }
 
     let cancelled = false;
-    void generateCodeImage("datamatrix", "123")
+    void generateCodeImage("datamatrix", "56720481930500047312")
       .then(({ svg }) => {
         if (!cancelled) setBarcodePreviewSvg(svg);
       })
@@ -277,8 +277,8 @@ export default function PreviewPaper({
       {mode === "autoprint" && showBarcode && barcodePreviewSvg && (
         <img
           src={`data:image/svg+xml,${encodeURIComponent(barcodePreviewSvg)}`}
-          alt="Data Matrix, пример 123"
-          className="absolute right-1 top-1 z-20 size-6 object-contain"
+          alt="Data Matrix, пример из 20 цифр"
+          className="absolute right-[2.5%] top-[2.5%] z-20 h-auto w-[28%] aspect-square object-contain"
         />
       )}
 
@@ -365,8 +365,8 @@ export default function PreviewPaper({
       {mode === "autoprint" && showBarcode && barcodePreviewSvg && (
         <img
           src={`data:image/svg+xml,${encodeURIComponent(barcodePreviewSvg)}`}
-          alt="Data Matrix, пример 123"
-          className="absolute right-1 top-1 z-20 size-5 object-contain"
+          alt="Data Matrix, пример из 20 цифр"
+          className="absolute right-[2.5%] top-[2.5%] z-20 h-auto w-[28%] aspect-square object-contain"
         />
       )}
 
