@@ -34,14 +34,17 @@
 
   // раздел "Перемещение товаров"
   function printTransferLabels(data) {
-    const id = data?.id;
     const cell = data?.success?.cell ?? data?.error?.cell;
+    if (cell === undefined || cell === null || cell === "") return;
 
-    if (id === undefined || id === null || id === "" || cell === undefined || cell === null || cell === "") {
-      return;
+    const printData = { text: String(cell) };
+    const id = data?.id;
+
+    if (id !== undefined && id !== null && id !== "") {
+      printData.barcode = id;
     }
 
-    sendPrintData({ text: String(cell), barcode: id });
+    sendPrintData(printData);
   }
 
   // Раздел "Остатки на Ozon Полке"
