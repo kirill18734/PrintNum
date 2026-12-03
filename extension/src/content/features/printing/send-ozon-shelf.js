@@ -47,13 +47,13 @@
   // раздел "Перемещение товаров": TransferPackingArticle
   function printTransferLabels(data) {
     if (!data?.success) return;
-    sendTransferLabel(data.success.cell, data.barcode);
+    sendTransferLabel(data.success.cell, data.id);
   }
 
   // Размещение по штрихкоду: TransferByBarcodeArticle
   function printTransferByBarcodeLabels(data) {
     if (!data?.error) return;
-    sendTransferLabel(data.error.cell, data.barcode);
+    sendTransferLabel(data.error.cell, data.id);
   }
 
   // Раздел "Остатки на Ozon Полке"
