@@ -4,8 +4,7 @@
   const { subscribe } = window.PrintNum.network;
   const { runScript: confirmPlacement } = window.PrintNum.confirmPlacement;
 
-  const pendingArticles = new Map();
-  const pendingPositions = new Map();
+  const pending = new Map();
 
   const RESPONSE_HANDLERS = {
     [PATH.resolveEntityApi]: handleResolveEntityResponse,
@@ -33,67 +32,31 @@
     }
   }
 
-  function addPending(map, id, value) {
-    // Новое сканирование того же товара заменяет предыдущие несопоставленные данные.
-    map.set(String(id), value);
-  }
+  function savePending(id, type, value) {
+    if (id === undefined || id === null || id === "") return;
 
-  function takePending(map, id) {
     const key = String(id);
-    if (!map.has(key)) return null;
+    const pair = pending.get(key) || {};
+    pair[type] = value;
 
-    const value = map.get(key);
-    map.delete(key);
-    return value;
-  }
+    if (pair.article && pair.position) {
+      pending.delete(key);
 
-  function matchArticle(article) {
-    const id = article?.id;
-    if (id === undefined || id === null || id === "") return;
+      const printData = { text: pair.position.address };
+      if (pair.article.barcode) printData.barcode = pair.article.barcode;
 
-    const position = takePending(pendingPositions, id);
-    if (position) {
-      printMatchedPair(article, position);
-      return;
+      sendPrintData(printData);
+    } else {
+      pending.set(key, pair);
     }
-
-    addPending(pendingArticles, id, article);
-  }
-
-  function matchPosition(position) {
-    const id = position?.articleId;
-    if (id === undefined || id === null || id === "") return;
-
-    const article = takePending(pendingArticles, id);
-    if (article) {
-      printMatchedPair(article, position);
-      return;
-    }
-
-    if (position.address) {
-      addPending(pendingPositions, id, position);
-    }
-  }
-
-  function printMatchedPair(article, position) {
-    if (!position?.address) return;
-
-    const printData = { text: position.address };
-    const barcode = article?.barcode;
-
-    if (barcode !== undefined && barcode !== null && barcode !== "") {
-      printData.barcode = barcode;
-    }
-
-    sendPrintData(printData);
   }
 
   // Раздел "Приемка": идентификатор и ШК из GetResolveEntity.
   function handleResolveEntityResponse(data) {
     const article = data?.article;
-    if (!article || typeof article !== "object") return;
-
-    matchArticle(article);
+    if (article && typeof article === "object") {
+      savePending(article.id, "article", article);
+    }
   }
 
   // Раздел "Приемка": адреса из Movement/put/v2.
@@ -101,7 +64,11 @@
     const positions = data?.articlePositions;
     if (!Array.isArray(positions)) return;
 
-    positions.forEach(matchPosition);
+    positions.forEach((position) => {
+      if (position?.address) {
+        savePending(position.articleId, "position", position);
+      }
+    });
   }
 
   // Раздел "Выдача"
