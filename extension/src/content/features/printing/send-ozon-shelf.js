@@ -33,7 +33,7 @@
   function getBarcodeValue({ barcode, id } = {}) {
     if (barcode === undefined || barcode === null || barcode === "") return null;
 
-    return String(barcode).length > 15 ? id : barcode;
+    return String(barcode).length > 17 ? id : barcode;
   }
 
   function sendTransferLabel(cell, data) {

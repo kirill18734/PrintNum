@@ -35,7 +35,7 @@
   function getBarcodeValue({ barcode, articleid } = {}) {
     if (barcode === undefined || barcode === null || barcode === "") return null;
 
-    return String(barcode).length > 15 ? articleid : barcode;
+    return String(barcode).length > 17 ? articleid : barcode;
   }
 
   function savePending(id, type, value) {
