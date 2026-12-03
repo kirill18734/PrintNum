@@ -121,13 +121,12 @@
   }
 
   function handleNetworkResponse({ method, url, data }) {
+    if (method !== "POST") return;
+
     try {
       const { pathname } = new URL(url, location.origin);
-      if (!RESPONSE_HANDLERS[pathname]) return;
 
-      if (method !== "POST") return;
-
-      RESPONSE_HANDLERS[pathname](data);
+      RESPONSE_HANDLERS[pathname]?.(data);
     } catch {}
   }
 
