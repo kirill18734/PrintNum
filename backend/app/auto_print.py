@@ -110,7 +110,7 @@ def draw_header(
     x = (
         sizes["margin_x"]
         if force_left
-        else sizes["width_px"] - sizes["margin_x"] - text_w
+        else sizes["width_px"] - sizes["margin_x"] - reserved_right - text_w
     )
     y = sizes["margin_y"]
     hdc.TextOut(x, y, text)
