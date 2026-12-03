@@ -48,6 +48,7 @@
     prepShipmentApi: "",
     // Раздел "Перемещение товаров"
     moveArticleApi: "/p-api/wms-selector/MicroFFTransferApi/TransferPackingArticle",
+    transferByBarcodeApi: "/p-api/wms-selector/MicroFFTransferApi/TransferByBarcodeArticle",
     // Раздел "Остатки на Ozon Полке"
     microFFStockApi: "/p-api/address-storage/AddressStorageApi/PutEntities",
   };
