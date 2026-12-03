@@ -6,6 +6,7 @@
   const RESPONSE_HANDLERS = {
     [PATH.prepShipmentApi]: printShipmentLabels, // раздел "Подготовка к отправке"
     [PATH.moveArticleApi]: printTransferLabels, // раздел "Перемещение товаров"
+    [PATH.transferByBarcodeApi]: printTransferByBarcodeLabels, // повторное размещение по штрихкоду
     [PATH.microFFStockApi]: printShelfStockLabels, // Раздел "Остатки на Ozon Полке"
   };
 
@@ -29,11 +30,31 @@
     }
   }
 
+  function sendTransferLabel(cell, barcode) {
+    if (cell === undefined || cell === null || cell === "") return;
+
+    const printData = { text: String(cell) };
+    if (barcode !== undefined && barcode !== null && barcode !== "") {
+      printData.barcode = barcode;
+    }
+
+    sendPrintData(printData);
+  }
+
   // раздел "Подготовка к отправке"
   function printShipmentLabels(data) {}
 
-  // раздел "Перемещение товаров"
-  function printTransferLabels(data) {}
+  // раздел "Перемещение товаров": TransferPackingArticle
+  function printTransferLabels(data) {
+    if (!data?.success) return;
+    sendTransferLabel(data.success.cell, data.barcode);
+  }
+
+  // Размещение по штрихкоду: TransferByBarcodeArticle
+  function printTransferByBarcodeLabels(data) {
+    if (!data?.error) return;
+    sendTransferLabel(data.error.cell, data.barcode);
+  }
 
   // Раздел "Остатки на Ozon Полке"
   function printShelfStockLabels(data) {
@@ -58,7 +79,6 @@
 
     try {
       const { pathname } = new URL(url, location.origin);
-
       RESPONSE_HANDLERS[pathname]?.(data);
     } catch {}
   }

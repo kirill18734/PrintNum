@@ -9,6 +9,7 @@ import win32con
 
 from app.config import load_config
 from app.utils import calculate_dimensions
+from app.text_layout import find_max_fitting_font_height
 from app.resources import resource_session
 from app.resources.fonts import get_configured_font_name
 from app.resources.backgrounds import draw_background
@@ -98,82 +99,56 @@ def draw_code_image(hdc, image_data, sizes, show_code_text, text):
 
 
 def draw_label_text(hdc, text, sizes, bold, underline, font_name="Arial"):
-    """
-    Рисует текст этикетки.
+    """Рисует многострочный текст с единым подбором максимального размера."""
 
-    Сохраняет прежний алгоритм перебора размеров шрифта,
-    явные переносы строк и центрирование.
-    """
     available_h = sizes["height_px"] - sizes["margin_y"] * 2
     available_w = sizes["max_allowed_w"]
-
     raw_lines = text.splitlines() or [""]
+    if available_h <= 0 or available_w <= 0:
+        raise ValueError("Для текста не осталось доступной области этикетки")
 
-    best_height = None
-    best_line_height = None
-
-    for font_height in range(1, max(2, available_h + 1)):
-        font = win32ui.CreateFont({
+    def create_font(height):
+        return win32ui.CreateFont({
             "name": font_name,
-            "height": font_height,
-            "weight": (
-                win32con.FW_BOLD
-                if bold
-                else win32con.FW_NORMAL
-            ),
+            "height": height,
+            "weight": win32con.FW_BOLD if bold else win32con.FW_NORMAL,
             "underline": 1 if underline else 0,
         })
 
+    def measure(height):
+        font = create_font(height)
         previous_font = hdc.SelectObject(font)
         try:
-            _, line_h = hdc.GetTextExtent("Ag")
-            total_h = line_h * len(raw_lines)
-
-            if total_h > available_h:
-                break
-
-            too_wide = False
-            for line in raw_lines:
-                width, _ = hdc.GetTextExtent(line)
-                if width > available_w:
-                    too_wide = True
-                    break
-
-            if too_wide:
-                continue
-
-            best_height = font_height
-            best_line_height = line_h
+            _, line_height = hdc.GetTextExtent("Ag")
+            if line_height * len(raw_lines) > available_h:
+                return False
+            return all(
+                hdc.GetTextExtent(line)[0] <= available_w
+                for line in raw_lines
+            )
         finally:
             hdc.SelectObject(previous_font)
-            
 
-    if best_height is None or best_line_height is None:
+    best_height = find_max_fitting_font_height(
+        available_h,
+        measure,
+    )
+    if best_height is None:
         raise ValueError("Текст не помещается на выбранной этикетке")
 
-    final_font = win32ui.CreateFont({
-        "name": font_name,
-        "height": best_height,
-        "weight": (
-            win32con.FW_BOLD
-            if bold
-            else win32con.FW_NORMAL
-        ),
-        "underline": 1 if underline else 0,
-    })
-
+    final_font = create_font(best_height)
     previous_font = hdc.SelectObject(final_font)
     try:
-        total_height = best_line_height * len(raw_lines)
+        _, line_height = hdc.GetTextExtent("Ag")
+        total_height = line_height * len(raw_lines)
         y = (sizes["height_px"] - total_height) // 2
         for line in raw_lines:
             line_width, _ = hdc.GetTextExtent(line)
             x = (sizes["width_px"] - line_width) // 2
             hdc.TextOut(x, y, line)
-            y += best_line_height
+            y += line_height
     finally:
         hdc.SelectObject(previous_font)
-    
 
 
 def render_manual_label(

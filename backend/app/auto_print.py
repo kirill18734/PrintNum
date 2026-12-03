@@ -7,6 +7,7 @@ from app.resources import resource_session
 from app.resources.fonts import get_configured_font_name
 from app.resources.backgrounds import draw_background
 from app.utils import clear_printer_queue, find_excluded_rule, calculate_dimensions
+from app.text_layout import find_max_fitting_font_height
 
 
 def prepare_label_data(text, config):
@@ -71,31 +72,49 @@ def prepare_label_data(text, config):
 
 def draw_header(
     hdc, text, sizes, force_left, font_name="Arial", is_bold=False,
-    is_underlined=False
+    is_underlined=False, reserved_right=0
 ):
-    """Рисует верхний колонтитул с настройкой начертания."""
+    """Рисует верхний колонтитул, вписывая его в доступную верхнюю область."""
 
-    font_top = win32ui.CreateFont({
-        "name": font_name,
-        "height": int(sizes["height_px"] * 0.20),
-        "weight": win32con.FW_BOLD if is_bold else win32con.FW_NORMAL,
-        "underline": 1 if is_underlined else 0,
-    })
+    available_w = max(0, sizes["max_allowed_w"] - reserved_right)
+    max_height = max(1, int(sizes["height_px"] * 0.20))
 
-    previous_font = hdc.SelectObject(font_top)
+    def create_font(height):
+        return win32ui.CreateFont({
+            "name": font_name,
+            "height": height,
+            "weight": win32con.FW_BOLD if is_bold else win32con.FW_NORMAL,
+            "underline": 1 if is_underlined else 0,
+        })
+
+    def fits(height):
+        font = create_font(height)
+        previous_font = hdc.SelectObject(font)
+        try:
+            text_w, text_h = hdc.GetTextExtent(text)
+            return text_w <= available_w and text_h <= max_height
+        finally:
+            hdc.SelectObject(previous_font)
+
+    optimal_height = find_max_fitting_font_height(max_height, fits)
+    if optimal_height is None:
+        raise ValueError("Заголовок не помещается на выбранной этикетке")
+
+    font = create_font(optimal_height)
+    previous_font = hdc.SelectObject(font)
     try:
         text_w, text_h = hdc.GetTextExtent(text)
-        x = (
-            sizes["margin_x"]
-            if force_left
-            else sizes["width_px"] - text_w - sizes["margin_x"]
-        )
-        y = sizes["margin_y"]
-        hdc.TextOut(x, y, text)
-        return y + text_h
     finally:
         hdc.SelectObject(previous_font)
 
+    x = (
+        sizes["margin_x"]
+        if force_left
+        else sizes["width_px"] - sizes["margin_x"] - reserved_right - text_w
+    )
+    y = sizes["margin_y"]
+    hdc.TextOut(x, y, text)
+    return y + text_h
 
 
 def draw_main_text(
@@ -104,12 +123,16 @@ def draw_main_text(
     font_name="Arial", reserved_right=0, normal_suffix="",
     suffix_underlined=True
 ):
-    """Рисует основной текст и обычный ID с подбором общего размера."""
+    """Подбирает максимальный размер для основного текста и ID в общей строке."""
 
     available_h = sizes["height_px"] - y_start - sizes["margin_y"]
-    available_w = max(1, sizes["max_allowed_w"] - reserved_right)
+    available_w = sizes["max_allowed_w"] - reserved_right
+    if available_h <= 0 or available_w <= 0:
+        raise ValueError("Для текста не осталось доступной области этикетки")
 
-    def select_font(height, bold, underlined):
+    max_height = max(1, available_h)
+
+    def create_font(height, bold, underlined):
         return win32ui.CreateFont({
             "name": font_name,
             "height": height,
@@ -117,10 +140,8 @@ def draw_main_text(
             "underline": 1 if underlined else 0,
         })
 
-    optimal_height = 10
-
-    while True:
-        main_font = select_font(optimal_height, is_bold, is_underlined)
+    def measure(height):
+        main_font = create_font(height, is_bold, is_underlined)
         previous_font = hdc.SelectObject(main_font)
         try:
             main_width, main_height = hdc.GetTextExtent(text)
@@ -130,33 +151,40 @@ def draw_main_text(
         suffix_width = 0
         suffix_height = 0
         if normal_suffix:
-            suffix_font = select_font(optimal_height, False, suffix_underlined)
+            suffix_font = create_font(height, False, suffix_underlined)
             previous_font = hdc.SelectObject(suffix_font)
             try:
                 suffix_width, suffix_height = hdc.GetTextExtent(normal_suffix)
             finally:
                 hdc.SelectObject(previous_font)
 
-        total_width = main_width + suffix_width
-        total_height = max(main_height, suffix_height)
+        return (
+            main_width + suffix_width,
+            max(main_height, suffix_height),
+        )
 
-        if total_width > available_w or total_height > available_h:
-            optimal_height -= 1
-            break
+    optimal_height = find_max_fitting_font_height(
+        max_height,
+        lambda height: (
+            measure(height)[0] <= available_w
+            and measure(height)[1] <= available_h
+        ),
+    )
+    if optimal_height is None:
+        raise ValueError("Текст не помещается на выбранной этикетке")
 
-        optimal_height += 1
-
-    main_font = select_font(optimal_height, is_bold, is_underlined)
+    main_font = create_font(optimal_height, is_bold, is_underlined)
     previous_font = hdc.SelectObject(main_font)
     try:
         main_width, main_height = hdc.GetTextExtent(text)
     finally:
         hdc.SelectObject(previous_font)
 
+    suffix_font = None
     suffix_width = 0
     suffix_height = 0
     if normal_suffix:
-        suffix_font = select_font(optimal_height, False, suffix_underlined)
+        suffix_font = create_font(optimal_height, False, suffix_underlined)
         previous_font = hdc.SelectObject(suffix_font)
         try:
             suffix_width, suffix_height = hdc.GetTextExtent(normal_suffix)
@@ -298,6 +326,7 @@ def print_text(text, barcode=None, on_prepared=None):
                     font_name=font_name,
                     is_bold=data["header_bold"],
                     is_underlined=False,
+                    reserved_right=reserved_right,
                 )
 
             opt_h = draw_main_text(
