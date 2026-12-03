@@ -4,7 +4,6 @@
   const { subscribe } = window.PrintNum.network;
   const { runScript: confirmPlacement } = window.PrintNum.confirmPlacement;
 
-  const MATCH_TIMEOUT_MS = 2000;
   const pendingArticles = new Map();
   const pendingPositions = new Map();
 
@@ -35,32 +34,17 @@
   }
 
   function addPending(map, id, value) {
-    const key = String(id);
-    const entries = map.get(key) || [];
-    const entry = { value, timer: null };
-
-    entry.timer = setTimeout(() => {
-      const current = map.get(key);
-      if (!current) return;
-
-      const index = current.indexOf(entry);
-      if (index !== -1) current.splice(index, 1);
-      if (current.length === 0) map.delete(key);
-    }, MATCH_TIMEOUT_MS);
-
-    entries.push(entry);
-    map.set(key, entries);
+    // Новое сканирование того же товара заменяет предыдущие несопоставленные данные.
+    map.set(String(id), value);
   }
 
   function takePending(map, id) {
     const key = String(id);
-    const entries = map.get(key);
-    if (!entries?.length) return null;
+    if (!map.has(key)) return null;
 
-    const entry = entries.shift();
-    clearTimeout(entry.timer);
-    if (entries.length === 0) map.delete(key);
-    return entry.value;
+    const value = map.get(key);
+    map.delete(key);
+    return value;
   }
 
   function matchArticle(article) {
