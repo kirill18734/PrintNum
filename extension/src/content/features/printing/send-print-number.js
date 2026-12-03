@@ -125,8 +125,7 @@
       const { pathname } = new URL(url, location.origin);
       if (!RESPONSE_HANDLERS[pathname]) return;
 
-      // Resolver may be requested with GET or POST; existing handlers remain POST-only.
-      if (pathname !== PATH.resolveEntityApi && method !== "POST") return;
+      if (method !== "POST") return;
 
       RESPONSE_HANDLERS[pathname](data);
     } catch {}
