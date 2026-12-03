@@ -4,7 +4,10 @@
   const { subscribe } = window.PrintNum.network;
   const { runScript: confirmPlacement } = window.PrintNum.confirmPlacement;
 
+  const pending = new Map();
+
   const RESPONSE_HANDLERS = {
+    [PATH.resolveEntityApi]: handleResolveEntityResponse,
     [PATH.receivingPutApi]: handleMovementResponse, // раздел "Приемка"
     [PATH.outboundArticleApi]: handleInboundResponse, // раздел "Выдача"
   };
@@ -29,25 +32,46 @@
     }
   }
 
-  // раздел "Приемка"
+  function savePending(id, type, value) {
+    if (id === undefined || id === null || id === "") return;
+
+    const key = String(id);
+    const pair = pending.get(key) || {};
+    pair[type] = value;
+
+    if (pair.article && pair.position) {
+      pending.delete(key);
+
+      const printData = { text: pair.position.address };
+      if (pair.article.barcode) printData.barcode = pair.article.barcode;
+
+      sendPrintData(printData);
+    } else {
+      pending.set(key, pair);
+    }
+  }
+
+  // Раздел "Приемка": идентификатор и ШК из GetResolveEntity.
+  function handleResolveEntityResponse(data) {
+    const article = data?.article;
+    if (article && typeof article === "object") {
+      savePending(article.id, "article", article);
+    }
+  }
+
+  // Раздел "Приемка": адреса из Movement/put/v2.
   function handleMovementResponse(data) {
     const positions = data?.articlePositions;
     if (!Array.isArray(positions)) return;
 
     positions.forEach((position) => {
-      const { address, articleId } = position ?? {};
-      if (!address) return;
-
-      const printData = { text: address };
-      if (articleId !== undefined && articleId !== null && articleId !== "") {
-        printData.barcode = articleId;
+      if (position?.address) {
+        savePending(position.articleId, "position", position);
       }
-
-      sendPrintData(printData);
     });
   }
 
-  // раздел "Выдача"
+  // Раздел "Выдача"
   function handleInboundResponse(data) {
     const address = data?.addressStoragePosition?.address;
     const articleId = data?.articleId;
