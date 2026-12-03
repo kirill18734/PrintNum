@@ -137,12 +137,14 @@
   }
 
   function handleNetworkResponse({ method, url, data }) {
-    if (method !== "POST") return;
-
     try {
       const { pathname } = new URL(url, location.origin);
+      if (!RESPONSE_HANDLERS[pathname]) return;
 
-      RESPONSE_HANDLERS[pathname]?.(data);
+      // Resolver may be requested with GET or POST; existing handlers remain POST-only.
+      if (pathname !== PATH.resolveEntityApi && method !== "POST") return;
+
+      RESPONSE_HANDLERS[pathname](data);
     } catch {}
   }
 
