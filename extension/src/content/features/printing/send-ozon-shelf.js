@@ -33,7 +33,16 @@
   function printShipmentLabels(data) {}
 
   // раздел "Перемещение товаров"
-  function printTransferLabels(data) {}
+  function printTransferLabels(data) {
+    const id = data?.id;
+    const cell = data?.success?.cell ?? data?.error?.cell;
+
+    if (id === undefined || id === null || id === "" || cell === undefined || cell === null || cell === "") {
+      return;
+    }
+
+    sendPrintData({ text: String(cell), barcode: id });
+  }
 
   // Раздел "Остатки на Ozon Полке"
   function printShelfStockLabels(data) {
