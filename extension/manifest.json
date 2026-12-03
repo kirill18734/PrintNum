@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "PrintNum - Печать Ячеек (Ozon)",
   "description": "Полезные инструменты для turbo-pvz.ozon.ru: печать ячеек, автоскрипты, удобная автоматизация по QR-кодам и другое.",
-  "version": "2.0.17",
+  "version": "2.0.18",
   "icons": {
     "16": "assets/icons/16.png",
     "32": "assets/icons/32.png",
@@ -39,7 +39,6 @@
         "src/content/features/autoscripts/confirm-placement.js",
         "src/content/features/printing/send-print-number.js",
         "src/content/features/printing/send-ozon-shelf.js",
-        "src/content/features/printing/temp-ozon-shelf.js",
         "src/content/features/navigation/hide-menu-notification.js",
         "src/content/features/navigation/hide-returns.js",
         "src/content/features/banners/hide-banner.js"
