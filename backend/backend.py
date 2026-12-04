@@ -1,23 +1,39 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request
 from flask_cors import CORS
 
 import win32ui
 import win32print
-import win32timezone  # модуль для компиляции, нужен для очистки очереди
+import win32timezone  # модуль для совместимости с pywin32
 
 app = Flask(__name__)
-CORS(app)  # Включаем CORS для всего приложения
+CORS(app)
+
+PRINTER = "CHITENG-CT221B"
+EXCLUDED_PHRASES = ("прямой поток", "продавцу", "возврат")
+
+
+def format_text(text):
+    """Отсекает служебные строки и убирает часть после первого дефиса."""
+    normalized = text.lower()
+
+    if any(phrase in normalized for phrase in EXCLUDED_PHRASES):
+        return None
+
+    if "-" in text:
+        return text.split("-", 1)[0].strip()
+
+    return text.strip()
+
 
 def print_text(text):
+    printer_dc = None
+
     try:
-        printer = 'CHITENG-CT221B'
-
-        # Создаем контекст принтера
         printer_dc = win32ui.CreateDC()
-        printer_dc.CreatePrinterDC(printer)
+        printer_dc.CreatePrinterDC(PRINTER)
 
-        horz_res = int(30) * 8
-        vert_res = int(20) * 8
+        horz_res = 30 * 8
+        vert_res = 20 * 8
 
         text = f"{text}."
         max_char_width = 80
@@ -27,19 +43,16 @@ def print_text(text):
         if text_length <= max_chars:
             height = vert_res
         else:
-            scale = max_chars / text_length
-            height = int(vert_res * scale)
+            height = int(vert_res * max_chars / text_length)
 
-        FONT = {
+        font = win32ui.CreateFont({
             "name": "Arial",
             "height": height,
-        }
-
-        font = win32ui.CreateFont(FONT)
+            "underline": True,
+        })
         printer_dc.SelectObject(font)
 
         text_width, text_height = printer_dc.GetTextExtent(text)
-
         x = (horz_res - text_width) // 2
         y = (vert_res - text_height) // 2
 
@@ -50,14 +63,17 @@ def print_text(text):
         printer_dc.TextOut(x, y, text)
         printer_dc.EndPage()
         printer_dc.EndDoc()
-        printer_dc.DeleteDC()
 
     except Exception as e:
-        print('Ошибка при печати:', e)
+        print("Ошибка при печати:", e)
 
-def format_text(text):
-    new_text = text.split("-")[0]
-    return str(new_text)
+    finally:
+        if printer_dc:
+            try:
+                printer_dc.DeleteDC()
+            except Exception:
+                pass
+
 
 @app.post("/print-number")
 @app.post("/ozon-shelf")
@@ -66,15 +82,20 @@ def print_number_route():
 
     if not isinstance(body, dict):
         return "OK"
-    
+
     text = body.get("text")
 
     if not isinstance(text, str):
         return "OK"
 
-    text = text.strip()
+    text = format_text(text)
 
     if not text:
         return "OK"
 
     print_text(text)
+    return "OK"
+
+
+if __name__ == "__main__":
+    app.run()
