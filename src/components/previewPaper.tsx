@@ -264,125 +264,134 @@ export default function PreviewPaper({
     />
   );
 
-  // Общая разметка этикетки
+  // Обычная этикетка автопечати: 70% под текст и 30% под Data Matrix.
   const label = (
     <div
       style={fontStyle}
-      className={`relative flex flex-col justify-center items-center
-        ${isExpandActive && mode === "autoprint" ? "w-25 h-15 p-1.5" : "w-36 h-24 p-2"}
+      className={`relative flex items-center justify-center
+        ${mode === "autoprint"
+          ? isExpandActive ? "w-25 h-15 p-1.5 flex-row" : "w-36 h-24 p-2 flex-row"
+          : "w-36 h-24 p-2 flex-col"}
         rounded-lg border border-border
         bg-white text-black shadow-sm overflow-hidden`}
     >
       {backgroundLayer}
-      {mode === "autoprint" && showBarcode && barcodePreviewSvg && (
-        <img
-          src={`data:image/svg+xml,${encodeURIComponent(barcodePreviewSvg)}`}
-          alt="Data Matrix, пример 123"
-          className="absolute right-1 top-1 z-20 size-6 object-contain"
-        />
-      )}
 
-      {/* Содержимое этикетки */}
-      <div
-        className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${mode === "autoprint" && showBarcode ? "pr-6" : ""}`}
-      >
-        {/* Режим автоматической печати */}
-        {mode === "autoprint" ? (
-          <div className="flex flex-1 min-h-0 w-full items-center justify-center overflow-hidden select-none">
-            <FittedText fontFamilyKey={font}>
-              <span
-                className={`underline decoration-3 ${bold ? "font-bold" : "font-medium"}`}
+      {mode === "autoprint" ? (
+        <>
+          <div className={`relative z-10 flex h-full min-w-0 items-center justify-center
+            ${showBarcode ? "w-[70%]" : "w-full"}`}>
+            <div className="flex h-full w-full min-w-0 items-center justify-center overflow-hidden select-none">
+              <div className="flex h-full w-full min-w-0 items-center justify-center">
+                <div className="min-w-0 flex-1">
+                  <FittedText
+                    fontFamilyKey={font}
+                    className={`underline decoration-3 ${bold ? "font-bold" : "font-medium"}`}
+                  >
+                    123
+                  </FittedText>
+                </div>
+                {idNum && (
+                  <span className="shrink-0 pl-0.5 text-[0.35em] font-medium no-underline">
+                    −47
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {showBarcode && (
+            <div className="relative z-10 flex h-full w-[30%] min-w-0 items-start justify-end">
+              {barcodePreviewSvg && (
+                <img
+                  src={`data:image/svg+xml,${encodeURIComponent(barcodePreviewSvg)}`}
+                  alt="Data Matrix, пример 123"
+                  className="size-full max-h-full max-w-full object-contain"
+                />
+              )}
+            </div>
+          )}
+        </>
+      ) : (
+        <div className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${showBarcode ? "pr-6" : ""}`}>
+          {contentType === "text" ? (
+            <div className="flex flex-1 min-h-0 w-full items-center justify-center overflow-hidden select-none">
+              <FittedText
+                fontFamilyKey={font}
+                className={`${bold ? "font-bold" : "font-medium"} ${underline ? "underline decoration-2 underline-offset-2" : ""}`}
               >
-                123
-              </span>
-              {idNum && (
-                <span
-                  className={`font-medium ${bold ? "" : "underline decoration-3"}`}
+                {textInputMode === "single" ? content || "Ваш текст" : sequenceValue}
+                {idNum ? "−47" : ""}
+              </FittedText>
+            </div>
+          ) : (
+            <div className="flex flex-col justify-center items-center flex-1 min-h-0 w-full gap-1">
+              {generatedCode.svg ? (
+                <img
+                  src={`data:image/svg+xml,${encodeURIComponent(generatedCode.svg)}`}
+                  alt="Сгенерированный код"
+                  className={`block min-h-0 max-h-full max-w-full flex-1 object-contain
+                    ${contentType === "barcode" ? "w-full" : ""}`}
+                />
+              ) : (
+                <div
+                  role={generatedCode.error ? "alert" : undefined}
+                  className={`flex flex-1 min-h-0 w-full items-center justify-center text-center text-xs
+                    ${generatedCode.error ? "text-red-600" : "text-muted-foreground"}`}
                 >
-                  −47
+                  {generatedCode.loading
+                    ? "Создаём код…"
+                    : generatedCode.error
+                      ? `Ошибка генерации: ${generatedCode.error}`
+                      : "Введите данные для генерации кода"}
+                </div>
+              )}
+              {showCodeText && content.trim() && (
+                <span className="text-xs text-center text-black shrink-0 max-w-full truncate">
+                  {content}
                 </span>
               )}
-            </FittedText>
-          </div>
-        ) : contentType === "text" ? (
-          /* Обычный текст: подбираем размер шрифта под фактическую область этикетки. */
-          <div className="flex flex-1 min-h-0 w-full items-center justify-center overflow-hidden select-none">
-            <FittedText
-              fontFamilyKey={font}
-              className={`${bold ? "font-bold" : "font-medium"} ${underline ? "underline decoration-2 underline-offset-2" : ""}`}
-            >
-              {textInputMode === "single"
-                ? content || "Ваш текст"
-                : sequenceValue}
-              {idNum ? "−47" : ""}
-            </FittedText>
-          </div>
-        ) : (
-          /* Штрихкод / QR / Data Matrix */
-          <div className="flex flex-col justify-center items-center flex-1 min-h-0 w-full gap-1">
-            {generatedCode.svg ? (
-              <img
-                src={`data:image/svg+xml,${encodeURIComponent(generatedCode.svg)}`}
-                alt="Сгенерированный код"
-                className={`block min-h-0 max-h-full max-w-full flex-1 object-contain
-                  ${contentType === "barcode" ? "w-full" : ""}`}
-              />
-            ) : (
-              <div
-                role={generatedCode.error ? "alert" : undefined}
-                className={`flex flex-1 min-h-0 w-full items-center justify-center text-center text-xs
-                  ${generatedCode.error ? "text-red-600" : "text-muted-foreground"}`}
-              >
-                {generatedCode.loading
-                  ? "Создаём код…"
-                  : generatedCode.error
-                    ? `Ошибка генерации: ${generatedCode.error}`
-                    : "Введите данные для генерации кода"}
-              </div>
-            )}
-
-            {/* Исходный текст под кодом */}
-            {showCodeText && content.trim() && (
-              <span className="text-xs text-center text-black shrink-0 max-w-full truncate">
-                {content}
-              </span>
-            )}
-          </div>
-        )}
-      </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 
-  // Вторая этикетка для режима автоперестановки
+  // Этикетка после автоперестановки: код слева снизу, основной номер и I'd справа.
   const nextLabel = (
     <div
       style={fontStyle}
-      className="relative flex flex-col justify-center items-center
+      className="relative flex flex-row items-center justify-center
         w-25 h-15 p-1.5 rounded-lg
         border border-border bg-white text-black shadow-sm overflow-hidden"
     >
       {backgroundLayer}
-      {mode === "autoprint" && showBarcode && barcodePreviewSvg && (
-        <img
-          src={`data:image/svg+xml,${encodeURIComponent(barcodePreviewSvg)}`}
-          alt="Data Matrix, пример 123"
-          className="absolute right-1 top-1 z-20 size-5 object-contain"
-        />
+
+      {showBarcode && (
+        <div className="relative z-10 flex h-full w-[30%] min-w-0 items-end justify-start">
+          {barcodePreviewSvg && (
+            <img
+              src={`data:image/svg+xml,${encodeURIComponent(barcodePreviewSvg)}`}
+              alt="Data Matrix, пример 123"
+              className="size-full max-h-full max-w-full object-contain"
+            />
+          )}
+        </div>
       )}
 
-      <div
-        className={`relative z-10 flex flex-col justify-center items-center w-full flex-1 min-h-0 ${showBarcode ? "pr-6" : ""}`}
-      >
-        <div className="flex justify-start items-center w-full h-[0.5rem] shrink-0">
-          <span className={`text-[0.6rem] decoration-2  font-medium`}>
+      <div className={`relative z-10 flex h-full min-w-0 flex-col justify-center items-center
+        ${showBarcode ? "w-[70%]" : "w-full"}`}>
+        <div className="flex h-[0.5rem] w-full shrink-0 items-center justify-start">
+          <span className="text-[0.6rem] font-medium no-underline">
             {expandNumber}−
           </span>
         </div>
 
-        <div className="flex justify-center items-center leading-none flex-1 min-h-0 w-full overflow-hidden">
+        <div className="flex flex-1 min-h-0 w-full items-center justify-center overflow-hidden leading-none">
           <FittedText
             fontFamilyKey={font}
-            className={`font-medium underline ${bold ? "font-bold" : "decoration-3"}`}
+            className={`font-medium underline decoration-3 ${bold ? "font-bold" : ""}`}
           >
             123
           </FittedText>
