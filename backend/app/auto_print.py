@@ -1,6 +1,5 @@
 import win32ui
 import win32con
-from PIL import Image, ImageWin
 
 from app.config import load_config
 from app.resources import resource_session
@@ -72,11 +71,11 @@ def prepare_label_data(text, config):
 
 def draw_header(
     hdc, text, sizes, force_left, font_name="Arial", is_bold=False,
-    is_underlined=False, reserved_right=0
+    is_underlined=False
 ):
     """Рисует верхний колонтитул, вписывая его в доступную верхнюю область."""
 
-    available_w = max(0, sizes["max_allowed_w"] - reserved_right)
+    available_w = sizes["max_allowed_w"]
     max_height = max(1, int(sizes["height_px"] * 0.20))
 
     def create_font(height):
@@ -110,7 +109,7 @@ def draw_header(
     x = (
         sizes["margin_x"]
         if force_left
-        else sizes["width_px"] - sizes["margin_x"] - reserved_right - text_w
+        else sizes["width_px"] - sizes["margin_x"] - text_w
     )
     y = sizes["margin_y"]
     hdc.TextOut(x, y, text)
@@ -120,13 +119,13 @@ def draw_header(
 def draw_main_text(
     hdc, text, sizes, y_start,
     is_underlined, is_bold,
-    font_name="Arial", reserved_right=0, normal_suffix="",
+    font_name="Arial", normal_suffix="",
     suffix_underlined=True
 ):
     """Подбирает максимальный размер для основного текста и ID в общей строке."""
 
     available_h = sizes["height_px"] - y_start - sizes["margin_y"]
-    available_w = sizes["max_allowed_w"] - reserved_right
+    available_w = sizes["max_allowed_w"]
     if available_h <= 0 or available_w <= 0:
         raise ValueError("Для текста не осталось доступной области этикетки")
 
@@ -212,39 +211,7 @@ def draw_main_text(
     return optimal_height
 
 
-def draw_data_matrix(hdc, value, sizes):
-    """Генерирует Data Matrix и размещает его в правом верхнем углу."""
-    from pystrich.datamatrix import DataMatrixData, DataMatrixEncoder
-
-    payload = DataMatrixData(value, auto_encoding=True)
-    image = DataMatrixEncoder(payload).get_pilimage(cellsize=3).convert("RGB")
-
-    code_size = min(
-    int(sizes["height_px"] * 0.374),
-    int(sizes["width_px"] * 0.272),
-    )
-
-    if code_size <= 0:
-        raise ValueError("Недостаточно места для Data Matrix")
-
-    image.thumbnail(
-        (code_size, code_size),
-        Image.Resampling.NEAREST,
-    )
-
-    x = sizes["width_px"] - sizes["margin_x"] - image.width
-    y = sizes["margin_y"]
-
-    ImageWin.Dib(image).draw(
-        hdc.GetHandleOutput(),
-        (x, y, x + image.width, y + image.height),
-    )
-
-    # Оставляем свободную область под кодом, чтобы текст не заходил на него.
-    return image.width + max(1, sizes["margin_x"] // 2)
-
-
-def print_text(text, barcode=None, on_prepared=None):
+def print_text(text, on_prepared=None):
     """Главная функция автоматической печати.
 
     on_prepared вызывается после подготовки текста и до отправки этикетки на печать.
@@ -311,10 +278,6 @@ def print_text(text, barcode=None, on_prepared=None):
                 config.get("opacity", 100),
             )
 
-            reserved_right = 0
-            if config.get("showBarcode", True) and barcode:
-                reserved_right = draw_data_matrix(hdc, str(barcode), sizes)
-
             y_start_center = sizes["margin_y"]
 
             if data["show_header"] and data["header_text"]:
@@ -326,7 +289,6 @@ def print_text(text, barcode=None, on_prepared=None):
                     font_name=font_name,
                     is_bold=data["header_bold"],
                     is_underlined=False,
-                    reserved_right=reserved_right,
                 )
 
             opt_h = draw_main_text(
@@ -336,7 +298,6 @@ def print_text(text, barcode=None, on_prepared=None):
                 y_start=y_start_center,
                 is_bold=data["is_bold"],
                 font_name=font_name,
-                reserved_right=reserved_right,
                 normal_suffix=data["normal_suffix"],
                 suffix_underlined=not data["is_bold"],
                 is_underlined=True,
