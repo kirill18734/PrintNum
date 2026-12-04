@@ -2,3 +2,7 @@
 Flask==2.3.3
 flask-cors==4.0.2
 pywin32==306
+
+# GUI wrapper for PyInstaller
+# Install/run on a separate build environment; verify Windows 7 compatibility.
+auto-py-to-exe==2.46.0
