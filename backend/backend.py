@@ -66,6 +66,7 @@ def print_text(text):
 
     except Exception as e:
         print("Ошибка при печати:", e)
+        raise
 
     finally:
         if printer_dc:
@@ -73,6 +74,11 @@ def print_text(text):
                 printer_dc.DeleteDC()
             except Exception:
                 pass
+
+
+@app.get("/")
+def health_check():
+    return {"status": True}
 
 
 @app.post("/print-number")
@@ -93,8 +99,12 @@ def print_number_route():
     if not text:
         return "OK"
 
-    print_text(text)
-    return "OK"
+    try:
+        print_text(text)
+        return "OK"
+    except Exception:
+        app.logger.exception("Ошибка автоматической печати")
+        return {"error": "Ошибка печати"}, 500
 
 
 if __name__ == "__main__":
