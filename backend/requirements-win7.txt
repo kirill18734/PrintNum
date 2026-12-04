@@ -1,0 +1,7 @@
+# Windows 7 SP1 x64 / Python 3.8.10 — automatic text printing only.
+Flask==3.0.3
+flask-cors==4.0.2
+pywin32==306
+Pillow==10.4.0
+Werkzeug==3.0.6
+fonttools==4.55.8
