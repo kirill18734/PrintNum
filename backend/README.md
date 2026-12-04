@@ -123,6 +123,41 @@ Windows GDI / Print Spooler
 
    По умолчанию сервер слушает `127.0.0.1:5000`.
 
+## Windows 7: отдельный backend для автопечати
+
+Ветка `backend/windows-7` предназначена для запуска **только автоматической текстовой печати** на Windows 7 SP1 x64. Ручной маршрут `/print-label` и генерация Data Matrix отключены. Поле `barcode` в запросах игнорируется. Основная ветка и её зависимости не изменяются.
+
+Требования:
+
+- Windows 7 SP1 x64 с установленным обновлением Microsoft KB2533623.
+- Python 3.8.10 x64.
+- Отдельное виртуальное окружение и зависимости из `requirements-win7.txt`.
+- Для сборки EXE — `requirements-win7-build.txt`; собирать непосредственно на Windows 7.
+
+Установка и запуск из исходников:
+
+```bat
+cd backend
+py -3.8 -m venv .venv-win7
+.venv-win7\Scripts\activate
+python -m pip install --upgrade "pip<25"
+python -m pip install -r requirements-win7.txt
+python backend.py --standalone
+```
+
+Установка инструментов сборки:
+
+```bat
+python -m pip install -r requirements-win7-build.txt
+auto-py-to-exe
+```
+
+В этой конфигурации сохраняются маршруты `GET /`, `GET /printer-data`, `POST /print-number`, `POST /ozon-shelf` и `POST /shutdown`. Автоматическая печать использует настройки принтера, шрифта, фона, правил исключения и очистки очереди Windows. Ручная печать и Data Matrix в Win7-сборку не входят.
+
+Windows 7 и Python 3.8 сняты с обычной поддержки безопасности. Этот профиль предназначен только для совместимости со старым компьютером. Совместимость необходимо проверить на реальной Windows 7 x64 с установленным драйвером принтера.
+
+---
+
 ## Конфигурация
 
 Backend читает общий файл конфигурации, который также использует десктопное приложение. Отдельного HTTP endpoint для изменения конфигурации нет.
