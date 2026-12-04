@@ -9,11 +9,6 @@ from werkzeug.serving import make_server
 
 from app.utils import list_printers, status_printer
 from app.auto_print import print_text
-from app.label_print import (
-    print_label,
-    LabelRequestError,
-    PrinterNotConfiguredError,
-)
 from app.config import load_config
 
 from app.resources import (
@@ -309,36 +304,6 @@ def printer_data_route():
     return jsonify(_get_printer_data())
 
 
-@app.post("/print-label")
-def print_label_route():
-    body = request.get_json(silent=True)
-
-    if not isinstance(body, dict):
-        return jsonify({"error": "Ожидается JSON-объект"}), 400
-
-    if not _get_printer_online():
-        return jsonify({
-            "status": False,
-            "error": "Принтер недоступен",
-        }), 503
-
-    try:
-        with _print_lock:
-            print_label(body)
-
-        return jsonify({"status": True})
-
-    except LabelRequestError as error:
-        return jsonify({"error": str(error)}), 400
-
-    except PrinterNotConfiguredError as error:
-        return jsonify({"error": str(error)}), 400
-
-    except Exception:
-        app.logger.exception("Ошибка печати этикетки")
-        return jsonify({"error": "Ошибка печати этикетки"}), 500
-
-
 @app.post("/print-number")
 @app.post("/ozon-shelf")
 def print_number_route():
@@ -385,17 +350,8 @@ def print_number_route():
             )
 
         with _print_lock:
-            barcode = body.get("barcode")
-            if isinstance(barcode, str):
-                barcode = barcode.strip() or None
-            elif isinstance(barcode, int) and not isinstance(barcode, bool):
-                barcode = str(barcode)
-            else:
-                barcode = None
-
             printed = print_text(
                 text,
-                barcode=barcode,
                 on_prepared=on_prepared,
             )
 
