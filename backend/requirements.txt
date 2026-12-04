@@ -1,0 +1,4 @@
+# Python 3.8.10 x64 (Windows 7 SP1)
+Flask==2.3.3
+flask-cors==4.0.2
+pywin32==306
