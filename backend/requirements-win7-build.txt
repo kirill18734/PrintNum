@@ -1,0 +1,4 @@
+# Install after requirements-win7.txt on Windows 7 with Python 3.8.10.
+-r requirements-win7.txt
+auto-py-to-exe==2.40.0
+pyinstaller==5.13.2
