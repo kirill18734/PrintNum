@@ -50,154 +50,45 @@
   // Клик по элементу
   // ============================================================
 
-  function isVisibleAndEnabled(element) {
-    if (!element?.isConnected || element.disabled) return false;
-    if (element.getAttribute("aria-disabled") === "true") return false;
-
-    let current = element;
-    while (current && current.nodeType === 1) {
-      const style = window.getComputedStyle(current);
-      if (
-        style.display === "none" ||
-        style.visibility === "hidden" ||
-        style.visibility === "collapse" ||
-        style.pointerEvents === "none" ||
-        current.getAttribute("aria-hidden") === "true" ||
-        Number(style.opacity) === 0
-      ) {
-        return false;
-      }
-      current = current.parentElement;
-    }
-
-    const rect = element.getBoundingClientRect();
-    return (
-      element.getClientRects().length > 0 &&
-      rect.width > 0 &&
-      rect.height > 0
-    );
-  }
-
-  function reliableClick(element) {
-    if (!isVisibleAndEnabled(element)) return false;
-
-    element.scrollIntoView({
-      behavior: "auto",
-      block: "center",
-      inline: "center",
-    });
-
-    if (!isVisibleAndEnabled(element)) return false;
-
-    const rect = element.getBoundingClientRect();
-    const clientX = rect.left + rect.width / 2;
-    const clientY = rect.top + rect.height / 2;
-    const topElement = document.elementFromPoint(clientX, clientY);
-
-    if (
-      topElement &&
-      topElement !== element &&
-      !element.contains(topElement)
-    ) {
-      return false;
-    }
-
+  // Одновременное ожидание нескольких вариантов кнопки
+  async function findFirstButton(candidates, timeout = 1000) {
     try {
-      element.focus({ preventScroll: true });
+      return await Promise.any(
+        candidates.map(async (candidate) => {
+          const element = await waitLoadElement(
+            "button",
+            candidate,
+            "",
+            document,
+            timeout,
+          );
+          if (!element) throw new Error("Not found");
+          return element;
+        }),
+      );
     } catch {
-      element.focus();
+      return null;
     }
-
-    const mouseOptions = {
-      bubbles: true,
-      cancelable: true,
-      view: window,
-      button: 0,
-      clientX,
-      clientY,
-    };
-
-    if (typeof PointerEvent !== "undefined") {
-      element.dispatchEvent(
-        new PointerEvent("pointerdown", {
-          ...mouseOptions,
-          pointerId: 1,
-          pointerType: "mouse",
-          isPrimary: true,
-          buttons: 1,
-        }),
-      );
-    }
-
-    element.dispatchEvent(
-      new MouseEvent("mousedown", { ...mouseOptions, buttons: 1 }),
-    );
-
-    if (typeof PointerEvent !== "undefined") {
-      element.dispatchEvent(
-        new PointerEvent("pointerup", {
-          ...mouseOptions,
-          pointerId: 1,
-          pointerType: "mouse",
-          isPrimary: true,
-          buttons: 0,
-        }),
-      );
-    }
-
-    element.dispatchEvent(
-      new MouseEvent("mouseup", { ...mouseOptions, buttons: 0 }),
-    );
-
-    if (!isVisibleAndEnabled(element)) return false;
-
-    element.click();
-    return true;
   }
 
   async function clickByElem(selector, textValue, name, isLoop) {
     const timeout = isLoop ? 5000 : 1000;
     let btn = null;
 
-    if (!isLoop && name?.startsWith("Оплатить") && textValue === TEXT.pay) {
-      btn = await waitLoadElement(
-        "button",
-        TEXT.payAgain,
-        name,
-        document,
-        timeout,
-        false,
-        false,
-        isVisibleAndEnabled,
-      );
+    if (selector === "button") {
+      let candidates = [textValue];
 
-      if (!btn) {
-        btn = await waitLoadElement(
-          "button",
-          TEXT.pay,
-          name,
-          document,
-          timeout,
-          false,
-          false,
-          isVisibleAndEnabled,
-        );
+      if (!isLoop && name?.startsWith("Оплатить") && textValue === TEXT.pay) {
+        candidates = [TEXT.payAgain, TEXT.pay];
+      } else if (
+        !isLoop &&
+        name === "Автосценарий" &&
+        textValue === TEXT.issue
+      ) {
+        candidates = [TEXT.issue, TEXT.pay, TEXT.payAgain];
       }
-    } else if (
-      !isLoop &&
-      name === "Автосценарий" &&
-      textValue === TEXT.issue
-    ) {
-      btn = await waitLoadElement(
-        "button",
-        [TEXT.issue, TEXT.pay, TEXT.payAgain],
-        name,
-        document,
-        timeout,
-        false,
-        false,
-        isVisibleAndEnabled,
-      );
+
+      btn = await findFirstButton(candidates, timeout);
     } else {
       btn = await waitLoadElement(
         selector,
@@ -207,13 +98,13 @@
         timeout,
         false,
         isLoop,
-        isVisibleAndEnabled,
       );
     }
 
     if (!btn) return null;
 
-    return reliableClick(btn);
+    btn.click();
+    return true;
   }
 
   // Вспомогательная функция для безопасного включения чекбокса
