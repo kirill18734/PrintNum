@@ -46,6 +46,20 @@
     }
   }
 
+
+  // Дополнительное действие для повторной попытки оплаты.
+  async function clickPayAgain() {
+    const button = await waitLoadElement(
+      "button",
+      TEXT.payAgain,
+      "",
+      document,
+      500,
+    );
+
+    if (button) button.click();
+  }
+
   async function toggleState(event) {
     // Игнорируем зажатую клавишу
     if (event.repeat) return;
@@ -64,7 +78,8 @@
     // Проверяем двойное нажатие (интервал меньше 500 мс)
     if (currentTime - lastEnterTime < 500) {
       lastEnterTime = 0; // Сбрасываем таймер для предотвращения тройного клика
-      await runScript(autoscript); // Передаем корректное имя переменной
+      await runScript(autoscript); // Сохраняем существующее действие подтверждения
+      await clickPayAgain();
     } else {
       lastEnterTime = currentTime; // Запоминаем время первого нажатия
     }
