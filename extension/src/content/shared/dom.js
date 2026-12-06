@@ -2,30 +2,19 @@
 (function () {
   const { TEXT, SELECTOR } = window.PrintNum.config;
 
-  function searchText(
-    selector,
-    container,
-    textValue,
-    name,
-    isInclude,
-    isLoop,
-    filter = null,
-  ) {
+  function searchText(selector, container, textValue, name, isInclude, isLoop) {
+    // 1. Стандартный поиск по селектору и тексту
     const elements = Array.from(container.querySelectorAll(selector));
-    return (
-      elements.find((element) => {
-        const text = element.textContent?.trim() || "";
-        const matchesText = !textValue
-          ? true
-          : Array.isArray(textValue)
-            ? textValue.includes(text)
-            : isInclude
-              ? text.includes(textValue)
-              : text === textValue;
-
-        return matchesText && (!filter || filter(element));
-      }) || null
+    let element = elements.find((e) =>
+      isInclude
+        ? e.textContent?.trim().includes(textValue)
+        : e.textContent?.trim() === textValue,
     );
+
+    // Если стандартный элемент найден, сразу возвращаем его
+    if (element) return element;
+
+    return null;
   }
 
   async function waitForElement(
@@ -36,17 +25,16 @@
     timeout = 5000,
     isInclude = false,
     isLoop = false,
-    filter = null,
   ) {
     return new Promise((resolve) => {
-      const element = textValue || filter
-        ? searchText(selector, container, textValue, name, isInclude, isLoop, filter)
+      const element = textValue
+        ? searchText(selector, container, textValue, name, isInclude, isLoop)
         : container.querySelector(selector);
       if (element) return resolve(element);
 
       const observerFind = new MutationObserver(() => {
-        const el = textValue || filter
-          ? searchText(selector, container, textValue, name, isInclude, isLoop, filter)
+        const el = textValue
+          ? searchText(selector, container, textValue, name, isInclude, isLoop)
           : container.querySelector(selector);
         if (el) {
           clearTimeout(timer);
@@ -55,19 +43,7 @@
         }
       });
 
-      observerFind.observe(document.body, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: [
-          "class",
-          "style",
-          "hidden",
-          "disabled",
-          "aria-disabled",
-          "aria-hidden",
-        ],
-      });
+      observerFind.observe(document.body, { childList: true, subtree: true });
 
       const timer = setTimeout(() => {
         observerFind.disconnect();
