@@ -32,12 +32,6 @@
     }
   }
 
-  function getBarcodeValue({ barcode, articleid } = {}) {
-    if (barcode === undefined || barcode === null || barcode === "") return null;
-
-    return String(barcode).length > 17 ? articleid : barcode;
-  }
-
   function savePending(id, type, value) {
     if (id === undefined || id === null || id === "") return;
 
@@ -49,11 +43,7 @@
       pending.delete(key);
 
       const printData = { text: pair.position.address };
-      const barcode = getBarcodeValue(pair.article);
-
-      if (barcode !== undefined && barcode !== null && barcode !== "") {
-        printData.barcode = barcode;
-      }
+      if (pair.article.barcode) printData.barcode = pair.article.barcode;
 
       sendPrintData(printData);
     } else {
@@ -84,13 +74,13 @@
   // Раздел "Выдача"
   function handleInboundResponse(data) {
     const address = data?.addressStoragePosition?.address;
+    const articleId = data?.articleId;
+
     if (!address) return;
 
     const printData = { text: address };
-    const barcode = getBarcodeValue(data);
-
-    if (barcode !== undefined && barcode !== null && barcode !== "") {
-      printData.barcode = barcode;
+    if (articleId !== undefined && articleId !== null && articleId !== "") {
+      printData.barcode = articleId;
     }
 
     sendPrintData(printData);
