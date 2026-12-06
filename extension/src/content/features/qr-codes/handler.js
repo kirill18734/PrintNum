@@ -50,29 +50,153 @@
   // Клик по элементу
   // ============================================================
 
-  // Найти любую из доступных кнопок по тексту
-  function findFirstButton(candidates) {
+  function isVisibleAndEnabled(element) {
+    if (!element?.isConnected || element.disabled) return false;
+    if (element.getAttribute("aria-disabled") === "true") return false;
+
+    let current = element;
+    while (current && current.nodeType === 1) {
+      const style = window.getComputedStyle(current);
+      if (
+        style.display === "none" ||
+        style.visibility === "hidden" ||
+        style.visibility === "collapse" ||
+        Number(style.opacity) === 0
+      ) {
+        return false;
+      }
+      current = current.parentElement;
+    }
+
+    const rect = element.getBoundingClientRect();
     return (
-      [...document.querySelectorAll("button")].find((button) =>
-        candidates.includes(button.textContent.trim())
-      ) || null
+      element.getClientRects().length > 0 &&
+      rect.width > 0 &&
+      rect.height > 0
     );
   }
 
+  function reliableClick(element) {
+    if (!isVisibleAndEnabled(element)) return false;
+
+    element.scrollIntoView({
+      behavior: "instant",
+      block: "center",
+      inline: "center",
+    });
+
+    if (!isVisibleAndEnabled(element)) return false;
+
+    const rect = element.getBoundingClientRect();
+    const clientX = rect.left + rect.width / 2;
+    const clientY = rect.top + rect.height / 2;
+    const topElement = document.elementFromPoint(clientX, clientY);
+
+    if (
+      topElement &&
+      topElement !== element &&
+      !element.contains(topElement)
+    ) {
+      return false;
+    }
+
+    try {
+      element.focus({ preventScroll: true });
+    } catch {
+      element.focus();
+    }
+
+    const mouseOptions = {
+      bubbles: true,
+      cancelable: true,
+      view: window,
+      button: 0,
+      clientX,
+      clientY,
+    };
+
+    if (typeof PointerEvent !== "undefined") {
+      element.dispatchEvent(
+        new PointerEvent("pointerdown", {
+          ...mouseOptions,
+          pointerId: 1,
+          pointerType: "mouse",
+          isPrimary: true,
+          buttons: 1,
+        }),
+      );
+    }
+
+    element.dispatchEvent(
+      new MouseEvent("mousedown", { ...mouseOptions, buttons: 1 }),
+    );
+
+    if (typeof PointerEvent !== "undefined") {
+      element.dispatchEvent(
+        new PointerEvent("pointerup", {
+          ...mouseOptions,
+          pointerId: 1,
+          pointerType: "mouse",
+          isPrimary: true,
+          buttons: 0,
+        }),
+      );
+    }
+
+    element.dispatchEvent(
+      new MouseEvent("mouseup", { ...mouseOptions, buttons: 0 }),
+    );
+
+    if (!isVisibleAndEnabled(element)) return false;
+
+    element.click();
+    return true;
+  }
+
   async function clickByElem(selector, textValue, name, isLoop) {
+    const timeout = isLoop ? 5000 : 1000;
     let btn = null;
 
-    // Одновременный поиск кнопок (побеждает первая найденная)
     if (!isLoop && name?.startsWith("Оплатить") && textValue === TEXT.pay) {
-      btn = findFirstButton([TEXT.pay, TEXT.payAgain]);
+      btn = await waitLoadElement(
+        "button",
+        TEXT.payAgain,
+        name,
+        document,
+        timeout,
+        false,
+        false,
+        isVisibleAndEnabled,
+      );
+
+      if (!btn) {
+        btn = await waitLoadElement(
+          "button",
+          TEXT.pay,
+          name,
+          document,
+          timeout,
+          false,
+          false,
+          isVisibleAndEnabled,
+        );
+      }
     } else if (
       !isLoop &&
       name === "Автосценарий" &&
       textValue === TEXT.issue
     ) {
-      btn = findFirstButton([TEXT.issue, TEXT.pay, TEXT.payAgain]);
+      btn = await waitLoadElement(
+        "button",
+        [TEXT.issue, TEXT.pay, TEXT.payAgain],
+        name,
+        document,
+        timeout,
+        false,
+        false,
+        isVisibleAndEnabled,
+      );
     } else {
-      const timeout = isLoop ? 5000 : 1000;
       btn = await waitLoadElement(
         selector,
         textValue,
@@ -81,13 +205,13 @@
         timeout,
         false,
         isLoop,
+        isVisibleAndEnabled,
       );
     }
 
     if (!btn) return null;
 
-    btn.click();
-    return true;
+    return reliableClick(btn);
   }
 
   // Вспомогательная функция для безопасного включения чекбокса
