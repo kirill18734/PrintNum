@@ -50,29 +50,46 @@
   // Клик по элементу
   // ============================================================
 
-  // Найти любую из доступных кнопок по тексту
-  function findFirstButton(candidates) {
-    return (
-      [...document.querySelectorAll("button")].find((button) =>
-        candidates.includes(button.textContent.trim())
-      ) || null
-    );
+  // Одновременное ожидание нескольких вариантов кнопки
+  async function findFirstButton(candidates, timeout = 1000) {
+    try {
+      return await Promise.any(
+        candidates.map(async (candidate) => {
+          const element = await waitLoadElement(
+            "button",
+            candidate,
+            "",
+            document,
+            timeout,
+          );
+          if (!element) throw new Error("Not found");
+          return element;
+        }),
+      );
+    } catch {
+      return null;
+    }
   }
 
   async function clickByElem(selector, textValue, name, isLoop) {
+    const timeout = isLoop ? 5000 : 1000;
     let btn = null;
 
-    // Одновременный поиск кнопок (побеждает первая найденная)
-    if (!isLoop && name?.startsWith("Оплатить") && textValue === TEXT.pay) {
-      btn = findFirstButton([TEXT.pay, TEXT.payAgain]);
-    } else if (
-      !isLoop &&
-      name === "Автосценарий" &&
-      textValue === TEXT.issue
-    ) {
-      btn = findFirstButton([TEXT.issue, TEXT.pay, TEXT.payAgain]);
+    if (selector === "button") {
+      let candidates = [textValue];
+
+      if (!isLoop && name?.startsWith("Оплатить") && textValue === TEXT.pay) {
+        candidates = [TEXT.payAgain, TEXT.pay];
+      } else if (
+        !isLoop &&
+        name === "Автосценарий" &&
+        textValue === TEXT.issue
+      ) {
+        candidates = [TEXT.issue, TEXT.pay, TEXT.payAgain];
+      }
+
+      btn = await findFirstButton(candidates, timeout);
     } else {
-      const timeout = isLoop ? 5000 : 1000;
       btn = await waitLoadElement(
         selector,
         textValue,
