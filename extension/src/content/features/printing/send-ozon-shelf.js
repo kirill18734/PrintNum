@@ -30,18 +30,10 @@
     }
   }
 
-  function getBarcodeValue({ barcode, id } = {}) {
-    if (barcode === undefined || barcode === null || barcode === "") return null;
-
-    return String(barcode).length > 17 ? id : barcode;
-  }
-
-  function sendTransferLabel(cell, data) {
+  function sendTransferLabel(cell, barcode) {
     if (cell === undefined || cell === null || cell === "") return;
 
     const printData = { text: String(cell) };
-    const barcode = getBarcodeValue(data);
-
     if (barcode !== undefined && barcode !== null && barcode !== "") {
       printData.barcode = barcode;
     }
@@ -55,13 +47,13 @@
   // раздел "Перемещение товаров": TransferPackingArticle
   function printTransferLabels(data) {
     if (!data?.success) return;
-    sendTransferLabel(data.success.cell, data);
+    sendTransferLabel(data.success.cell, data.barcode);
   }
 
   // Размещение по штрихкоду: TransferByBarcodeArticle
   function printTransferByBarcodeLabels(data) {
     if (!data?.error) return;
-    sendTransferLabel(data.error.cell, data);
+    sendTransferLabel(data.error.cell, data.barcode);
   }
 
   // Раздел "Остатки на Ozon Полке"
