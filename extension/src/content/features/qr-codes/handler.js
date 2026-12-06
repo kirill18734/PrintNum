@@ -7,8 +7,6 @@
   const { listen: listening } = window.PrintNum.keyboard;
 
   let isRunning = false;
-  let lastEnterTime = 0;
-  let isRetryClickRunning = false;
 
   const packageCycle = [null, SELECTOR.packageM, SELECTOR.packageL];
 
@@ -70,31 +68,6 @@
       );
     } catch {
       return null;
-    }
-  }
-
-  // Двойное нажатие Enter вручную запускает повторную попытку оплаты.
-  async function handleDoubleEnter(event) {
-    if (event.repeat) return;
-
-    const currentTime = Date.now();
-
-    if (currentTime - lastEnterTime >= 500) {
-      lastEnterTime = currentTime;
-      return;
-    }
-
-    lastEnterTime = 0;
-    event.preventDefault();
-
-    if (isRetryClickRunning) return;
-    isRetryClickRunning = true;
-
-    try {
-      const button = await findFirstButton([TEXT.payAgain], 500);
-      if (button) button.click();
-    } finally {
-      isRetryClickRunning = false;
     }
   }
 
@@ -294,5 +267,4 @@
   // ============================================================
 
   listening(toggleState);
-  listening(handleDoubleEnter, "Enter");
 })();
