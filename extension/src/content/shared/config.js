@@ -43,13 +43,14 @@
     // Раздел "Приемка"
     resolveEntityApi: "/p-api/inbound/Resolver/GetResolveEntity",
     receivingPutApi: "/api2/address-storage/Movement/put/v2",
+    surplusReceive: "/api2/inbound/clearing/surplus-article/receive",
     // Раздел "Выдача"
     outboundArticleApi: "/p-api/inbound/Articles/GetReceivedArticleInfo",
-    // Раздел "Подготовка к отправке"
-    prepShipmentApi: "",
     // Раздел "Перемещение товаров"
-    moveArticleApi: "/p-api/wms-selector/MicroFFTransferApi/TransferPackingArticle",
-    transferByBarcodeApi: "/p-api/wms-selector/MicroFFTransferApi/TransferByBarcodeArticle",
+    moveArticleApi:
+      "/p-api/wms-selector/MicroFFTransferApi/TransferPackingArticle",
+    transferByBarcodeApi:
+      "/p-api/wms-selector/MicroFFTransferApi/TransferByBarcodeArticle",
     // Раздел "Остатки на Ozon Полке"
     microFFStockApi: "/p-api/address-storage/AddressStorageApi/PutEntities",
   };

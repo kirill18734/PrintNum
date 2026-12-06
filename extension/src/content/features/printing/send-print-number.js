@@ -1,13 +1,14 @@
 // отправка ячеек на локальный сервер
-(async function () {
+(function () {
   const { PATH } = window.PrintNum.config;
   const { subscribe } = window.PrintNum.network;
   const { runScript: confirmPlacement } = window.PrintNum.confirmPlacement;
 
-  const pending = new Map();
+  let latestData = {};
 
   const RESPONSE_HANDLERS = {
     [PATH.resolveEntityApi]: handleResolveEntityResponse,
+    [PATH.surplusReceive]: handleSurplusReceiveResponse,
     [PATH.receivingPutApi]: handleMovementResponse, // раздел "Приемка"
     [PATH.outboundArticleApi]: handleInboundResponse, // раздел "Выдача"
   };
@@ -19,7 +20,7 @@
         data: printData,
       });
 
-      if (!response || !response.success) {
+      if (!response?.success) {
         console.error(
           `[PrintNum] Не удалось отправить данные для печати "${printData.text}": ${response?.error || "Неизвестная ошибка"}`,
         );
@@ -32,58 +33,60 @@
     }
   }
 
-  function savePending(id, type, value) {
-    if (id === undefined || id === null || id === "") return;
-
-    const key = String(id);
-    const pair = pending.get(key) || {};
-    pair[type] = value;
-
-    if (pair.article && pair.position) {
-      pending.delete(key);
-
-      const printData = { text: pair.position.address };
-      if (pair.article.barcode) printData.barcode = pair.article.barcode;
-
-      sendPrintData(printData);
-    } else {
-      pending.set(key, pair);
+  // Сохранение последнего отсканированного товара
+  function saveLatestArticle(id, barcode) {
+    if (id != null && id !== "" && barcode) {
+      latestData = { id: String(id), barcode: String(barcode) };
     }
   }
 
-  // Раздел "Приемка": идентификатор и ШК из GetResolveEntity.
+  // Единая логика формирования штрихкода
+  function resolveBarcode(articleId, rawBarcode) {
+    if (articleId == null || articleId === "") return undefined;
+
+    const idStr = String(articleId);
+    const barcodeStr = String(rawBarcode ?? "");
+
+    return barcodeStr.length > 17 ? idStr : barcodeStr || idStr;
+  }
+
+  // Раздел "Приемка": идентификатор и ШК из GetResolveEntity
   function handleResolveEntityResponse(data) {
-    const article = data?.article;
-    if (article && typeof article === "object") {
-      savePending(article.id, "article", article);
-    }
+    const { id, barcode } = data?.article ?? {};
+    saveLatestArticle(id, barcode);
   }
 
-  // Раздел "Приемка": адреса из Movement/put/v2.
+  // Раздел "Приемка" (излишки/засылка): идентификатор и ШК из surplus-article/receive
+  function handleSurplusReceiveResponse(data) {
+    const { articleId, articleBarcode } = data ?? {};
+    saveLatestArticle(articleId, articleBarcode);
+  }
+
+  // Раздел "Приемка": адреса из Movement/put/v2
   function handleMovementResponse(data) {
     const positions = data?.articlePositions;
     if (!Array.isArray(positions)) return;
 
-    positions.forEach((position) => {
-      if (position?.address) {
-        savePending(position.articleId, "position", position);
-      }
-    });
+    for (const position of positions) {
+      const { address, articleId } = position ?? {};
+      if (!address) continue;
+
+      const isSameArticle =
+        articleId != null && String(articleId) === latestData.id;
+      const rawBarcode = isSameArticle ? latestData.barcode : articleId;
+      const barcode = resolveBarcode(articleId, rawBarcode);
+
+      sendPrintData(barcode ? { text: address, barcode } : { text: address });
+    }
   }
 
   // Раздел "Выдача"
   function handleInboundResponse(data) {
     const address = data?.addressStoragePosition?.address;
-    const articleId = data?.articleId;
-
     if (!address) return;
 
-    const printData = { text: address };
-    if (articleId !== undefined && articleId !== null && articleId !== "") {
-      printData.barcode = articleId;
-    }
-
-    sendPrintData(printData);
+    const barcode = resolveBarcode(data.articleId, data.articleLabel);
+    sendPrintData(barcode ? { text: address, barcode } : { text: address });
     confirmPlacement();
   }
 
@@ -92,9 +95,10 @@
 
     try {
       const { pathname } = new URL(url, location.origin);
-
       RESPONSE_HANDLERS[pathname]?.(data);
-    } catch {}
+    } catch (error) {
+      console.warn("[PrintNum] Ошибка обработки URL:", url, error);
+    }
   }
 
   subscribe(handleNetworkResponse);

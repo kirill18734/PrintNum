@@ -1,10 +1,9 @@
 // отправка ячеек на локальный сервер
-(async function () {
+(function () {
   const { PATH } = window.PrintNum.config;
   const { subscribe } = window.PrintNum.network;
 
   const RESPONSE_HANDLERS = {
-    [PATH.prepShipmentApi]: printShipmentLabels, // раздел "Подготовка к отправке"
     [PATH.moveArticleApi]: printTransferLabels, // раздел "Перемещение товаров"
     [PATH.transferByBarcodeApi]: printTransferByBarcodeLabels, // повторное размещение по штрихкоду
     [PATH.microFFStockApi]: printShelfStockLabels, // Раздел "Остатки на Ozon Полке"
@@ -17,7 +16,7 @@
         data: printData,
       });
 
-      if (!response || !response.success) {
+      if (!response?.success) {
         console.error(
           `[PrintNum] Не удалось отправить данные для печати "${printData.text}": ${response?.error || "Неизвестная ошибка"}`,
         );
@@ -30,30 +29,38 @@
     }
   }
 
-  function sendTransferLabel(cell, barcode) {
-    if (cell === undefined || cell === null || cell === "") return;
+  // Единая логика формирования штрихкода
+  function resolveBarcode(rawBarcode, id) {
+    const barcodeStr = rawBarcode != null ? String(rawBarcode) : "";
+    const idStr = id != null ? String(id) : "";
 
-    const printData = { text: String(cell) };
-    if (barcode !== undefined && barcode !== null && barcode !== "") {
-      printData.barcode = barcode;
-    }
+    if (!barcodeStr && !idStr) return undefined;
+    if (barcodeStr.length > 17) return idStr || barcodeStr;
+
+    return barcodeStr || idStr;
+  }
+
+  function sendTransferLabel(address, barcode, id) {
+    if (address == null || address === "") return;
+
+    const resolvedBarcode = resolveBarcode(barcode, id);
+    const printData = resolvedBarcode
+      ? { text: String(address), barcode: resolvedBarcode }
+      : { text: String(address) };
 
     sendPrintData(printData);
   }
 
-  // раздел "Подготовка к отправке"
-  function printShipmentLabels(data) {}
-
   // раздел "Перемещение товаров": TransferPackingArticle
   function printTransferLabels(data) {
-    if (!data?.success) return;
-    sendTransferLabel(data.success.cell, data.barcode);
+    const { success: { cell } = {}, barcode, id } = data ?? {};
+    sendTransferLabel(cell, barcode, id);
   }
 
   // Размещение по штрихкоду: TransferByBarcodeArticle
   function printTransferByBarcodeLabels(data) {
-    if (!data?.error) return;
-    sendTransferLabel(data.error.cell, data.barcode);
+    const { error: { cell } = {}, barcode, id } = data ?? {};
+    sendTransferLabel(cell, barcode, id);
   }
 
   // Раздел "Остатки на Ozon Полке"
@@ -61,17 +68,11 @@
     const positions = data?.positions;
     if (!Array.isArray(positions)) return;
 
-    positions.forEach((position) => {
-      const { entity, shelf } = position ?? {};
-      if (!shelf?.address) return;
-
-      const printData = { text: shelf.address };
-      if (entity?.id !== undefined && entity?.id !== null && entity.id !== "") {
-        printData.barcode = entity.id;
-      }
-
-      sendPrintData(printData);
-    });
+    for (const position of positions) {
+      const address = position?.shelf?.address;
+      const id = position?.entity?.id;
+      sendTransferLabel(address, undefined, id);
+    }
   }
 
   function handleNetworkResponse({ method, url, data }) {
@@ -80,7 +81,9 @@
     try {
       const { pathname } = new URL(url, location.origin);
       RESPONSE_HANDLERS[pathname]?.(data);
-    } catch {}
+    } catch (error) {
+      console.warn("[PrintNum] Ошибка обработки URL:", url, error);
+    }
   }
 
   subscribe(handleNetworkResponse);
