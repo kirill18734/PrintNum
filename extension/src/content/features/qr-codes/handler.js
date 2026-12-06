@@ -59,6 +59,93 @@
     );
   }
 
+  // Синтетическая последовательность Pointer/Mouse-событий.
+  // Она не перемещает системный курсор и не создаёт trusted-события.
+  async function simulateManualClick(element) {
+    if (
+      !element?.isConnected ||
+      element.disabled ||
+      element.getAttribute("aria-disabled") === "true"
+    ) {
+      return false;
+    }
+
+    const rect = element.getBoundingClientRect();
+    const style = window.getComputedStyle(element);
+
+    if (
+      !rect.width ||
+      !rect.height ||
+      style.display === "none" ||
+      style.visibility === "hidden"
+    ) {
+      return false;
+    }
+
+    const clientX = rect.left + rect.width / 2;
+    const clientY = rect.top + rect.height / 2;
+    const pointerSupported = typeof PointerEvent === "function";
+
+    const pointerEvent = (type, buttons = 0, bubbles = true) =>
+      new PointerEvent(type, {
+        bubbles,
+        cancelable: true,
+        composed: true,
+        view: window,
+        clientX,
+        clientY,
+        button: 0,
+        buttons,
+        pointerId: 1,
+        pointerType: "mouse",
+        isPrimary: true,
+      });
+
+    const mouseEvent = (type, buttons = 0, bubbles = true) =>
+      new MouseEvent(type, {
+        bubbles,
+        cancelable: true,
+        composed: true,
+        view: window,
+        clientX,
+        clientY,
+        button: 0,
+        buttons,
+        detail: 1,
+      });
+
+    if (pointerSupported) {
+      element.dispatchEvent(pointerEvent("pointerover"));
+      element.dispatchEvent(pointerEvent("pointerenter", 0, false));
+    }
+
+    element.dispatchEvent(mouseEvent("mouseover"));
+    element.dispatchEvent(mouseEvent("mouseenter", 0, false));
+
+    if (pointerSupported) {
+      element.dispatchEvent(pointerEvent("pointermove"));
+    }
+    element.dispatchEvent(mouseEvent("mousemove"));
+
+    if (pointerSupported) {
+      element.dispatchEvent(pointerEvent("pointerdown", 1));
+    }
+    element.dispatchEvent(mouseEvent("mousedown", 1));
+
+    await delay(60);
+
+    if (pointerSupported) {
+      element.dispatchEvent(pointerEvent("pointerup"));
+    }
+    element.dispatchEvent(mouseEvent("mouseup"));
+
+    // Отдельно отправляем click, поскольку он не генерируется
+    // автоматически при программной отправке pointerup/mouseup.
+    element.dispatchEvent(mouseEvent("click"));
+
+    return true;
+  }
+
   async function clickByElem(selector, textValue, name, isLoop) {
     let btn = null;
 
@@ -85,6 +172,10 @@
     }
 
     if (!btn) return null;
+
+    if (btn.textContent.trim() === TEXT.payAgain) {
+      return simulateManualClick(btn);
+    }
 
     btn.click();
     return true;
