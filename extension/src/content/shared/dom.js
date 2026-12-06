@@ -15,11 +15,13 @@
     return (
       elements.find((element) => {
         const text = element.textContent?.trim() || "";
-        const matchesText = Array.isArray(textValue)
-          ? textValue.includes(text)
-          : isInclude
-            ? text.includes(textValue)
-            : text === textValue;
+        const matchesText = !textValue
+          ? true
+          : Array.isArray(textValue)
+            ? textValue.includes(text)
+            : isInclude
+              ? text.includes(textValue)
+              : text === textValue;
 
         return matchesText && (!filter || filter(element));
       }) || null
@@ -37,13 +39,13 @@
     filter = null,
   ) {
     return new Promise((resolve) => {
-      const element = textValue
+      const element = textValue || filter
         ? searchText(selector, container, textValue, name, isInclude, isLoop, filter)
         : container.querySelector(selector);
       if (element) return resolve(element);
 
       const observerFind = new MutationObserver(() => {
-        const el = textValue
+        const el = textValue || filter
           ? searchText(selector, container, textValue, name, isInclude, isLoop, filter)
           : container.querySelector(selector);
         if (el) {
@@ -57,7 +59,14 @@
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: ["class", "style", "hidden", "disabled", "aria-disabled"],
+        attributeFilter: [
+          "class",
+          "style",
+          "hidden",
+          "disabled",
+          "aria-disabled",
+          "aria-hidden",
+        ],
       });
 
       const timer = setTimeout(() => {
