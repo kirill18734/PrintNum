@@ -78,8 +78,10 @@
     // Проверяем двойное нажатие (интервал меньше 500 мс)
     if (currentTime - lastEnterTime < 500) {
       lastEnterTime = 0; // Сбрасываем таймер для предотвращения тройного клика
-      await runScript(autoscript); // Сохраняем существующее действие подтверждения
-      await clickPayAgain();
+      await Promise.all([
+        runScript(autoscript),
+        clickPayAgain(),
+      ]);
     } else {
       lastEnterTime = currentTime; // Запоминаем время первого нажатия
     }
