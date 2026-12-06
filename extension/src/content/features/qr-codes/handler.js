@@ -61,6 +61,8 @@
         style.display === "none" ||
         style.visibility === "hidden" ||
         style.visibility === "collapse" ||
+        style.pointerEvents === "none" ||
+        current.getAttribute("aria-hidden") === "true" ||
         Number(style.opacity) === 0
       ) {
         return false;
@@ -80,7 +82,7 @@
     if (!isVisibleAndEnabled(element)) return false;
 
     element.scrollIntoView({
-      behavior: "instant",
+      behavior: "auto",
       block: "center",
       inline: "center",
     });
