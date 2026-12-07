@@ -58,8 +58,10 @@
   }
 
   // Размещение по штрихкоду: TransferByBarcodeArticle
+  // Поддерживаются оба формата ответа Ozon: error.cell (старый) и transferSuccess.cell (новый).
   function printTransferByBarcodeLabels(data) {
-    const { error: { cell } = {}, barcode, id } = data ?? {};
+    const { transferSuccess, error, barcode, id } = data ?? {};
+    const cell = transferSuccess?.cell ?? error?.cell;
     sendTransferLabel(cell, barcode, id);
   }
 
