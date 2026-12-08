@@ -78,14 +78,12 @@
     if (selector === "button") {
       let candidates = [textValue];
 
-      if (!isLoop && name?.startsWith("Оплатить") && textValue === TEXT.pay) {
-        candidates = [TEXT.payAgain, TEXT.pay];
-      } else if (
+      if (
         !isLoop &&
         name === "Автосценарий" &&
         textValue === TEXT.issue
       ) {
-        candidates = [TEXT.issue, TEXT.pay, TEXT.payAgain];
+        candidates = [TEXT.issue, TEXT.pay];
       }
 
       btn = await findFirstButton(candidates, timeout);
