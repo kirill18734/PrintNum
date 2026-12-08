@@ -213,23 +213,31 @@ def draw_main_text(
 
 
 def draw_data_matrix(hdc, value, sizes):
-    """Генерирует Data Matrix и размещает его в правом верхнем углу."""
+    """Генерирует Data Matrix с размером модулей под этикетку и размещает справа сверху."""
     from pystrich.datamatrix import DataMatrixData, DataMatrixEncoder
 
     payload = DataMatrixData(value, auto_encoding=True)
-    image = DataMatrixEncoder(payload).get_pilimage(cellsize=3).convert("RGB")
 
+    # Сначала определяем количество модулей матрицы без масштабирования.
+    probe_image = DataMatrixEncoder(payload).get_pilimage(cellsize=1)
+    modules_w, modules_h = probe_image.size
+
+    # Увеличиваем допустимую область примерно на 12%, сохраняя ограничения этикетки.
     code_size = min(
-    int(sizes["height_px"] * 0.374),
-    int(sizes["width_px"] * 0.272),
+        int(sizes["height_px"] * 0.419),
+        int(sizes["width_px"] * 0.305),
     )
 
     if code_size <= 0:
         raise ValueError("Недостаточно места для Data Matrix")
 
-    image.thumbnail(
-        (code_size, code_size),
-        Image.Resampling.NEAREST,
+    # Генерируем код сразу с целочисленным размером модуля.
+    # Это сохраняет чёткие границы и не растягивает готовую растровую матрицу.
+    module_size = max(1, code_size // max(modules_w, modules_h))
+    image = (
+        DataMatrixEncoder(payload)
+        .get_pilimage(cellsize=module_size)
+        .convert("RGB")
     )
 
     x = sizes["width_px"] - sizes["margin_x"] - image.width
@@ -242,8 +250,6 @@ def draw_data_matrix(hdc, value, sizes):
 
     # Оставляем свободную область под кодом, чтобы текст не заходил на него.
     return image.width + max(1, sizes["margin_x"] // 2)
-
-
 def print_text(text, barcode=None, on_prepared=None):
     """Главная функция автоматической печати.
 
