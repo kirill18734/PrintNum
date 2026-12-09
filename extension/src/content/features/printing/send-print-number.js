@@ -11,6 +11,7 @@
     [PATH.surplusReceive]: handleSurplusReceiveResponse,
     [PATH.receivingPutApi]: handleMovementResponse, // раздел "Приемка"
     [PATH.outboundArticleApi]: handleInboundResponse, // раздел "Выдача"
+    [PATH.receiveByScanApi]: handleReceiveByScanResponse,
   };
 
   async function sendPrintData(printData) {
@@ -88,6 +89,23 @@
     const barcode = resolveBarcode(data.articleId, data.articleLabel);
     sendPrintData(barcode ? { text: address, barcode } : { text: address });
     confirmPlacement();
+  }
+
+  // Обработка ReceiveByScan
+  function handleReceiveByScanResponse(data) {
+    const articles = data?.article?.articles;
+    if (!Array.isArray(articles)) return;
+
+    for (const item of articles) {
+      const articleId = item?.articleId;
+      const label = item?.article?.label;
+      const address = item?.article?.position?.address;
+
+      if (!address) continue;
+
+      const barcode = resolveBarcode(articleId, label);
+      sendPrintData(barcode ? { text: address, barcode } : { text: address });
+    }
   }
 
   function handleNetworkResponse({ method, url, data }) {

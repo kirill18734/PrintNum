@@ -44,6 +44,7 @@
     resolveEntityApi: "/p-api/inbound/Resolver/GetResolveEntity",
     receivingPutApi: "/api2/address-storage/Movement/put/v2",
     surplusReceive: "/api2/inbound/clearing/surplus-article/receive",
+    receiveByScanApi: "/p-api/inbound/ReceiveByScan",
     // Раздел "Выдача"
     outboundArticleApi: "/p-api/inbound/Articles/GetReceivedArticleInfo",
     // Раздел "Перемещение товаров"
