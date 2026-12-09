@@ -163,11 +163,28 @@
       source: "initial",
     }));
 
+    // Сохраняем сетевые события, которые могли прийти до появления списка в DOM.
+    const earlyNetworkEvents = networkList.slice();
+    const earlyPendingEvents = pendingNetworkEvents.slice();
+
     // На старте оба обработчика получают одинаковую историю последних 10 ячеек.
-    networkList = initialEvents.map((event) => ({ ...event }));
+    networkList = initialEvents.map((event) => ({ ...event })).concat(earlyNetworkEvents);
     domList = initialEvents.map((event) => ({ ...event }));
+    pendingNetworkEvents = earlyPendingEvents;
+
+    // Если ранние сетевые события уже отражены в первом DOM-снимке,
+    // синхронизируем их без повторной печати.
+    for (const item of currentItems) {
+      const pendingIndex = pendingNetworkEvents.findIndex(
+        (event) => event.text === item.text,
+      );
+      if (pendingIndex !== -1) {
+        const [networkEvent] = pendingNetworkEvents.splice(pendingIndex, 1);
+        domList.push(networkEvent);
+      }
+    }
+
     previousDomItems = currentItems;
-    pendingNetworkEvents = [];
     domInitialized = true;
   }
 
