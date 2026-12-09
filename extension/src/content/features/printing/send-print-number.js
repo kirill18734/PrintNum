@@ -9,11 +9,8 @@
 
   let latestData = {};
 
-  // Истории обнаружений двух независимых обработчиков.
-  // Повторяющиеся значения намеренно сохраняются как отдельные события.
-  let networkList = [];
-  let domList = [];
-  let pendingNetworkEvents = [];
+  // Общий снимок последних 10 ячеек, известный Network и DOM.
+  let knownTexts = [];
   let previousDomItems = [];
   let observerDom = null;
   let domInitialized = false;
@@ -51,12 +48,11 @@
     }
   }
 
-  // Network регистрирует каждое обнаружение до отправки на печать.
+  // Network обновляет общий снимок и отправляет ячейку на печать.
   function registerNetworkEvent(printData) {
     const text = String(printData.text);
 
-    networkList.push(text);
-    pendingNetworkEvents.push(text);
+    knownTexts = [text, ...knownTexts].slice(0, 10);
     sendPrintData(printData);
   }
 
@@ -153,111 +149,23 @@
       .slice(0, 10);
   }
 
+  function getTexts(items) {
+    return items.map((item) => item.text).slice(0, 10);
+  }
+
+  function areListsEqual(first, second) {
+    if (first.length !== second.length) return false;
+    return first.every((text, index) => text === second[index]);
+  }
+
   function initializeDomHistory(currentItems) {
-    const initialTexts = currentItems.map((item) => item.text);
-
-    // Сохраняем сетевые события, которые могли прийти до появления списка в DOM.
-    const earlyNetworkEvents = networkList.slice();
-    const earlyPendingEvents = pendingNetworkEvents.slice();
-
-    // На старте оба обработчика получают одинаковую историю последних 10 ячеек.
-    networkList = initialTexts.concat(earlyNetworkEvents);
-    domList = initialTexts.slice();
-    pendingNetworkEvents = earlyPendingEvents;
-
-    // Если ранние сетевые события уже отражены в первом DOM-снимке,
-    // синхронизируем их без повторной печати.
-    for (const item of currentItems) {
-      const pendingIndex = pendingNetworkEvents.findIndex(
-        (text) => text === item.text,
-      );
-      if (pendingIndex !== -1) {
-        const [networkText] = pendingNetworkEvents.splice(pendingIndex, 1);
-        domList.push(networkText);
-      }
-    }
-
+    // При первом запуске фиксируем последние 10 элементов без печати.
+    knownTexts = getTexts(currentItems);
     previousDomItems = currentItems;
     domInitialized = true;
   }
 
-  // Определяет новые элементы по идентичности DOM-узлов. Это позволяет
-  // распознавать повторные одинаковые тексты как отдельные появления.
-  // Текстовое перекрытие используется как запасной вариант при перерисовке списка.
-  function getNewDomItems(previousItems, currentItems) {
-    if (!previousItems.length) return currentItems;
-
-    const previousFirst = previousItems[0];
-    const sameNodeIndex = currentItems.findIndex(
-      (item) => item.element === previousFirst.element,
-    );
-
-    if (sameNodeIndex > 0) {
-      return currentItems.slice(0, sameNodeIndex);
-    }
-
-    if (sameNodeIndex === 0) {
-      if (currentItems[0].text !== previousFirst.text) {
-        return [currentItems[0]];
-      }
-      return [];
-    }
-
-    let bestOffset = -1;
-    let bestLength = 0;
-
-    for (let offset = 0; offset < currentItems.length; offset++) {
-      let length = 0;
-      while (
-        length < previousItems.length &&
-        offset + length < currentItems.length &&
-        previousItems[length].text === currentItems[offset + length].text
-      ) {
-        length++;
-      }
-
-      if (length > bestLength) {
-        bestLength = length;
-        bestOffset = offset;
-      }
-    }
-
-    if (bestLength > 0) {
-      return currentItems.slice(0, bestOffset);
-    }
-
-    const previousTexts = previousItems.map((item) => item.text);
-    const currentTexts = currentItems.map((item) => item.text);
-    if (
-      previousTexts.length === currentTexts.length &&
-      previousTexts.every((text, index) => text === currentTexts[index])
-    ) {
-      return [];
-    }
-
-    return currentItems.length ? [currentItems[0]] : [];
-  }
-
-  function handleDomEvent(item) {
-    // Network всегда первым регистрирует одно и то же событие.
-    // Сопоставляем по очереди ожидающих сетевых событий, не удаляя историю.
-    const networkIndex = pendingNetworkEvents.findIndex(
-      (text) => text === item.text,
-    );
-
-    if (networkIndex !== -1) {
-      const [networkText] = pendingNetworkEvents.splice(networkIndex, 1);
-      domList.push(networkText);
-      return;
-    }
-
-    // Сетевого события для этого появления пока нет: DOM регистрирует
-    // отдельное событие в обоих списках и самостоятельно отправляет его.
-    domList.push(item.text);
-    networkList.push(item.text);
-    sendPrintData({ text: item.text });
-  }
-
+  // DOM использует ту же проверку полного списка, что и реализация из e3ad8a2.
   function handleDomMutations() {
     const currentItems = getDomItems();
 
@@ -266,15 +174,19 @@
       return;
     }
 
-    const newItems = getNewDomItems(previousDomItems, currentItems);
+    const currentTexts = getTexts(currentItems);
     previousDomItems = currentItems;
 
-    // DOM-список отображает события в порядке их появления.
-    // Текущий список на странице отсортирован от новых к старым,
-    // поэтому несколько новых элементов обрабатываются в обратном порядке.
-    for (const item of newItems.slice().reverse()) {
-      handleDomEvent(item);
+    if (!currentTexts.length || areListsEqual(currentTexts, knownTexts)) {
+      return;
     }
+
+    // Списки отличаются — Network не отразил это изменение в общем снимке.
+    // Фиксируем новый снимок до отправки, чтобы не отправлять повторно
+    // при следующих MutationObserver-вызовах.
+    const newText = currentTexts[0];
+    knownTexts = currentTexts;
+    sendPrintData({ text: newText });
   }
 
   function resetDomMonitor() {
@@ -283,9 +195,7 @@
       observerDom = null;
     }
 
-    networkList = [];
-    domList = [];
-    pendingNetworkEvents = [];
+    knownTexts = [];
     previousDomItems = [];
     domInitialized = false;
   }
