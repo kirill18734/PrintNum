@@ -3,6 +3,7 @@
   const { PATH, SELECTOR } = window.PrintNum.config;
   const { subscribe } = window.PrintNum.network;
   const { subscribe: subscribeNavigation } = window.PrintNum.navigation;
+  const { runScript: confirmPlacement } = window.PrintNum.confirmPlacement;
 
   let latestData = {};
   let networkTexts = [];
@@ -184,4 +185,5 @@
   }
 
   subscribeNavigation(toggleDomMonitor);
+  toggleDomMonitor();
 })();
