@@ -377,7 +377,8 @@ def print_number_route():
     try:
         # Показываем результат переименования только для заданий Ozon Полки.
         on_prepared = None
-        if request.path == "/ozon-shelf":
+        shelf_type = text.partition("-")[0].strip().casefold()
+        if request.path == "/ozon-shelf" and shelf_type == "ozon полка":
             on_prepared = lambda rename_text: _set_print_job_status(
                 job,
                 "processing",
