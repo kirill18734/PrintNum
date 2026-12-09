@@ -1,20 +1,33 @@
 // отправка ячеек на локальный сервер
 (function () {
-  const { PATH } = window.PrintNum.config;
+  const { PATH, SELECTOR } = window.PrintNum.config;
   const { subscribe } = window.PrintNum.network;
-  const { runScript: confirmPlacement } = window.PrintNum.confirmPlacement;
+  const { subscribe: subscribeNavigation } = window.PrintNum.navigation;
 
   let latestData = {};
+  let networkTexts = [];
+  let firstDomRun = false;
+  let observerPrint = null;
 
   const RESPONSE_HANDLERS = {
     [PATH.resolveEntityApi]: handleResolveEntityResponse,
     [PATH.surplusReceive]: handleSurplusReceiveResponse,
-    [PATH.receivingPutApi]: handleMovementResponse, // раздел "Приемка"
-    [PATH.outboundArticleApi]: handleInboundResponse, // раздел "Выдача"
+    [PATH.receivingPutApi]: handleMovementResponse,
+    [PATH.outboundArticleApi]: handleInboundResponse,
     [PATH.receiveByScanApi]: handleReceiveByScanResponse,
   };
 
-  async function sendPrintData(printData) {
+  async function sendPrintData(printData, { recordNetwork = true } = {}) {
+    if (
+      recordNetwork &&
+      location.pathname === PATH.recommendation &&
+      printData?.text != null &&
+      String(printData.text).trim()
+    ) {
+      networkTexts.unshift(String(printData.text).trim());
+      networkTexts = networkTexts.slice(0, 10);
+    }
+
     try {
       const response = await chrome.runtime.sendMessage({
         action: "sendNumberToFlask",
@@ -34,14 +47,12 @@
     }
   }
 
-  // Сохранение последнего отсканированного товара
   function saveLatestArticle(id, barcode) {
     if (id != null && id !== "" && barcode) {
       latestData = { id: String(id), barcode: String(barcode) };
     }
   }
 
-  // Единая логика формирования штрихкода
   function resolveBarcode(articleId, rawBarcode) {
     if (articleId == null || articleId === "") return undefined;
 
@@ -51,19 +62,16 @@
     return barcodeStr.length > 17 ? idStr : barcodeStr || idStr;
   }
 
-  // Раздел "Приемка": идентификатор и ШК из GetResolveEntity
   function handleResolveEntityResponse(data) {
     const { id, barcode } = data?.article ?? {};
     saveLatestArticle(id, barcode);
   }
 
-  // Раздел "Приемка" (излишки/засылка): идентификатор и ШК из surplus-article/receive
   function handleSurplusReceiveResponse(data) {
     const { articleId, articleBarcode } = data ?? {};
     saveLatestArticle(articleId, articleBarcode);
   }
 
-  // Раздел "Приемка": адреса из Movement/put/v2
   function handleMovementResponse(data) {
     const positions = data?.articlePositions;
     if (!Array.isArray(positions)) return;
@@ -81,7 +89,6 @@
     }
   }
 
-  // Раздел "Выдача"
   function handleInboundResponse(data) {
     const address = data?.addressStoragePosition?.address;
     if (!address) return;
@@ -91,7 +98,6 @@
     confirmPlacement();
   }
 
-  // Обработка ReceiveByScan
   function handleReceiveByScanResponse(data) {
     const articles = data?.article?.articles;
     if (!Array.isArray(articles)) return;
@@ -120,4 +126,62 @@
   }
 
   subscribe(handleNetworkResponse);
+
+  // DOM-мониторинг перенесён из прежнего sendPrintNum.content.ts.
+  // Поиск, сравнение списков и поведение первого запуска сохранены.
+  function getTexts() {
+    const tags = document.querySelectorAll(SELECTOR.printNumber);
+
+    return Array.from(tags)
+      .map((tag) => tag.textContent?.trim() || "")
+      .filter(Boolean)
+      .slice(0, 10);
+  }
+
+  function areListsEqual(first, second) {
+    if (first.length !== second.length) return false;
+    return first.every((text, index) => text === second[index]);
+  }
+
+  function runDomMonitor() {
+    const currentTexts = getTexts();
+    if (!currentTexts.length) return;
+
+    if (!firstDomRun) {
+      networkTexts = currentTexts.slice();
+      firstDomRun = true;
+      return;
+    }
+
+    if (areListsEqual(currentTexts, networkTexts)) return;
+
+    networkTexts = currentTexts.slice();
+    void sendPrintData({ text: currentTexts[0] }, { recordNetwork: false });
+  }
+
+  function resetDomMonitor() {
+    if (observerPrint) {
+      observerPrint.disconnect();
+      observerPrint = null;
+    }
+
+    firstDomRun = false;
+    networkTexts = [];
+  }
+
+  function toggleDomMonitor() {
+    resetDomMonitor();
+
+    if (location.pathname !== PATH.recommendation) return;
+
+    observerPrint = new MutationObserver(runDomMonitor);
+    observerPrint.observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
+
+    runDomMonitor();
+  }
+
+  subscribeNavigation(toggleDomMonitor);
 })();
