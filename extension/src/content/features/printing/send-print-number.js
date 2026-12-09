@@ -1,6 +1,5 @@
 // Отправка ячеек на локальный сервер.
-// Network и DOM работают независимо, а списки синхронизируются по событиям,
-// а не по уникальности текста ячейки.
+// Network и DOM синхронизируются через один общий снимок последних ячеек.
 (function () {
   const { PATH, SELECTOR } = window.PrintNum.config;
   const { subscribe: subscribeNetwork } = window.PrintNum.network;
@@ -11,7 +10,6 @@
 
   // Общий снимок последних 10 ячеек, известный Network и DOM.
   let knownTexts = [];
-  let previousDomItems = [];
   let observerDom = null;
   let domInitialized = false;
 
@@ -161,7 +159,6 @@
   function initializeDomHistory(currentItems) {
     // При первом запуске фиксируем последние 10 элементов без печати.
     knownTexts = getTexts(currentItems);
-    previousDomItems = currentItems;
     domInitialized = true;
   }
 
@@ -175,7 +172,6 @@
     }
 
     const currentTexts = getTexts(currentItems);
-    previousDomItems = currentItems;
 
     if (!currentTexts.length || areListsEqual(currentTexts, knownTexts)) {
       return;
@@ -196,7 +192,6 @@
     }
 
     knownTexts = [];
-    previousDomItems = [];
     domInitialized = false;
   }
 
