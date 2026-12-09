@@ -53,14 +53,10 @@
 
   // Network регистрирует каждое обнаружение до отправки на печать.
   function registerNetworkEvent(printData) {
-    const event = {
-      text: String(printData.text),
-      printData,
-      source: "network",
-    };
+    const text = String(printData.text);
 
-    networkList.push(event);
-    pendingNetworkEvents.push(event);
+    networkList.push(text);
+    pendingNetworkEvents.push(text);
     sendPrintData(printData);
   }
 
@@ -158,29 +154,26 @@
   }
 
   function initializeDomHistory(currentItems) {
-    const initialEvents = currentItems.map((item) => ({
-      text: item.text,
-      source: "initial",
-    }));
+    const initialTexts = currentItems.map((item) => item.text);
 
     // Сохраняем сетевые события, которые могли прийти до появления списка в DOM.
     const earlyNetworkEvents = networkList.slice();
     const earlyPendingEvents = pendingNetworkEvents.slice();
 
     // На старте оба обработчика получают одинаковую историю последних 10 ячеек.
-    networkList = initialEvents.map((event) => ({ ...event })).concat(earlyNetworkEvents);
-    domList = initialEvents.map((event) => ({ ...event }));
+    networkList = initialTexts.concat(earlyNetworkEvents);
+    domList = initialTexts.slice();
     pendingNetworkEvents = earlyPendingEvents;
 
     // Если ранние сетевые события уже отражены в первом DOM-снимке,
     // синхронизируем их без повторной печати.
     for (const item of currentItems) {
       const pendingIndex = pendingNetworkEvents.findIndex(
-        (event) => event.text === item.text,
+        (text) => text === item.text,
       );
       if (pendingIndex !== -1) {
-        const [networkEvent] = pendingNetworkEvents.splice(pendingIndex, 1);
-        domList.push(networkEvent);
+        const [networkText] = pendingNetworkEvents.splice(pendingIndex, 1);
+        domList.push(networkText);
       }
     }
 
@@ -249,26 +242,20 @@
     // Network всегда первым регистрирует одно и то же событие.
     // Сопоставляем по очереди ожидающих сетевых событий, не удаляя историю.
     const networkIndex = pendingNetworkEvents.findIndex(
-      (event) => event.text === item.text,
+      (text) => text === item.text,
     );
 
     if (networkIndex !== -1) {
-      const [networkEvent] = pendingNetworkEvents.splice(networkIndex, 1);
-      domList.push(networkEvent);
+      const [networkText] = pendingNetworkEvents.splice(networkIndex, 1);
+      domList.push(networkText);
       return;
     }
 
     // Сетевого события для этого появления пока нет: DOM регистрирует
     // отдельное событие в обоих списках и самостоятельно отправляет его.
-    const domEvent = {
-      text: item.text,
-      printData: { text: item.text },
-      source: "dom",
-    };
-
-    domList.push(domEvent);
-    networkList.push(domEvent);
-    sendPrintData(domEvent.printData);
+    domList.push(item.text);
+    networkList.push(item.text);
+    sendPrintData({ text: item.text });
   }
 
   function handleDomMutations() {
