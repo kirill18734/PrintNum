@@ -21,7 +21,6 @@
   async function sendPrintData(printData, { recordNetwork = true } = {}) {
     if (
       recordNetwork &&
-      location.pathname === PATH.recommendation &&
       printData?.text != null &&
       String(printData.text).trim()
     ) {
