@@ -99,7 +99,7 @@
 
     const orderTag = String(address).trim();
 
-    if (orderTag && orderTag !== lastProcessedOrderTag) {
+    if (orderTag) {
       lastProcessedOrderTag = orderTag;
       sendPrintData(
         barcode
