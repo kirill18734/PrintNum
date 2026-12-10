@@ -97,23 +97,17 @@
 
     const barcode = resolveBarcode(data.articleId, data.articleLabel);
 
-    if (location.pathname.startsWith(PATH.order)) {
-      const orderTag = String(address).trim();
+    const orderTag = String(address).trim();
 
-      if (orderTag && orderTag !== lastProcessedOrderTag) {
-        lastProcessedOrderTag = orderTag;
-        sendPrintData(
-          barcode
-            ? { text: orderTag, barcode }
-            : { text: orderTag },
-        );
-      }
-
-      confirmPlacement();
-      return;
+    if (orderTag && orderTag !== lastProcessedOrderTag) {
+      lastProcessedOrderTag = orderTag;
+      sendPrintData(
+        barcode
+          ? { text: orderTag, barcode }
+          : { text: orderTag },
+      );
     }
 
-    sendPrintData(barcode ? { text: address, barcode } : { text: address });
     confirmPlacement();
   }
 
