@@ -9,6 +9,8 @@
   let networkTexts = [];
   let firstDomRun = false;
   let observerPrint = null;
+  let lastProcessedOrderTag = "";
+  let wasOrderPage = false;
 
   const RESPONSE_HANDLERS = {
     [PATH.resolveEntityApi]: handleResolveEntityResponse,
@@ -94,6 +96,23 @@
     if (!address) return;
 
     const barcode = resolveBarcode(data.articleId, data.articleLabel);
+
+    if (location.pathname.startsWith(PATH.order)) {
+      const orderTag = String(address).trim();
+
+      if (orderTag && orderTag !== lastProcessedOrderTag) {
+        lastProcessedOrderTag = orderTag;
+        sendPrintData(
+          barcode
+            ? { text: orderTag, barcode }
+            : { text: orderTag },
+        );
+      }
+
+      confirmPlacement();
+      return;
+    }
+
     sendPrintData(barcode ? { text: address, barcode } : { text: address });
     confirmPlacement();
   }
@@ -127,8 +146,7 @@
 
   subscribe(handleNetworkResponse);
 
-  // DOM-мониторинг перенесён из прежнего sendPrintNum.content.ts.
-  // Поиск, сравнение списков и поведение первого запуска сохранены.
+  // DOM-мониторинг рекомендаций: прежний алгоритм и история из 10 значений.
   function getTexts() {
     const tags = document.querySelectorAll(SELECTOR.printNumber);
 
@@ -159,6 +177,19 @@
     void sendPrintData({ text: currentTexts[0] }, { recordNetwork: false });
   }
 
+  // DOM fallback для выдачи заказов: сравнение только с последним значением.
+  function runOrderScript() {
+    const tagElement = document.querySelector(SELECTOR.shelfTagOrder);
+    if (!tagElement) return;
+
+    const currentText = tagElement.textContent?.trim() || "";
+    if (!currentText || currentText === lastProcessedOrderTag) return;
+
+    lastProcessedOrderTag = currentText;
+    void sendPrintData({ text: currentText }, { recordNetwork: false });
+    confirmPlacement();
+  }
+
   function resetDomMonitor() {
     if (observerPrint) {
       observerPrint.disconnect();
@@ -169,20 +200,38 @@
     networkTexts = [];
   }
 
-  function toggleDomMonitor() {
+  function toggleMonitors() {
     resetDomMonitor();
 
-    if (location.pathname !== PATH.recommendation) return;
+    const isOrderPage = location.pathname.startsWith(PATH.order);
+    if (isOrderPage && !wasOrderPage) {
+      lastProcessedOrderTag = "";
+    }
+    wasOrderPage = isOrderPage;
 
-    observerPrint = new MutationObserver(runDomMonitor);
+    const isRecommendationPage =
+      location.pathname === PATH.recommendation;
+    if (!isOrderPage && !isRecommendationPage) return;
+
+    observerPrint = new MutationObserver(() => {
+      if (isOrderPage) {
+        runOrderScript();
+      } else {
+        runDomMonitor();
+      }
+    });
     observerPrint.observe(document.body, {
       childList: true,
       subtree: true,
     });
 
-    runDomMonitor();
+    if (isOrderPage) {
+      runOrderScript();
+    } else {
+      runDomMonitor();
+    }
   }
 
-  subscribeNavigation(toggleDomMonitor);
-  toggleDomMonitor();
+  subscribeNavigation(toggleMonitors);
+  toggleMonitors();
 })();
