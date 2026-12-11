@@ -182,26 +182,26 @@ def _refresh_resource_lists():
 
 
 def _printer_status_monitor():
+    # Первичная проверка принтера не должна блокировать запуск HTTP-сервера.
+    _refresh_printer_status()
     while not _monitor_stop_requested.wait(PRINTER_STATUS_INTERVAL):
         _refresh_printer_status()
 
 
 def _resource_list_monitor():
+    _refresh_resource_lists()
     while not _monitor_stop_requested.wait(RESOURCE_SCAN_INTERVAL):
         _refresh_resource_lists()
 
 
 def _printer_list_monitor():
+    _refresh_printer_list()
     while not _monitor_stop_requested.wait(PRINTER_LIST_INTERVAL):
         _refresh_printer_list()
 
 
 def _start_background_monitors():
-    """Сначала заполняет начальное состояние, затем запускает независимые мониторы."""
-    _refresh_printer_status()
-    _refresh_printer_list()
-    _refresh_resource_lists()
-
+    """Запускает опрос принтеров и ресурсов в отдельных фоновых потоках."""
     monitors = (
         ("printer_status_monitor", _printer_status_monitor),
         ("printer_list_monitor", _printer_list_monitor),
