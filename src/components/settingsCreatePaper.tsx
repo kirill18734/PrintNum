@@ -303,26 +303,38 @@ export default function SettingsCreatePaper({
                 size="sm"
                 variant={bold ? "default" : "outline"}
                 aria-pressed={bold}
+                title="Жирный шрифт"
                 onClick={() => setBold(!bold)}
                 className="h-7 shrink-0 gap-1.5 px-2 text-[11px]"
               >
                 <Bold className="size-3.5 shrink-0" />
-                <span className="hidden min-[480px]:inline">Жирный</span>
               </Button>
-              <Button type="button" size="sm" variant={underline ? "default" : "outline"} aria-pressed={underline} onClick={() => setUnderline(!underline)} className="h-7 shrink-0 gap-1.5 px-2 text-[11px]"><Underline className="size-3.5 shrink-0" /><span className="hidden min-[480px]:inline">Подчёркивание</span></Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={underline ? "default" : "outline"}
+                aria-pressed={underline}
+                title="Подчёркивание"
+                onClick={() => setUnderline(!underline)}
+                className="h-7 shrink-0 gap-1.5 px-2 text-[11px]"
+              >
+                <Underline className="size-3.5 shrink-0" />
+                <span className="hidden min-[480px]:inline">Подчёркивание</span>
+              </Button>
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
                 title="Поворот этикетки"
                 aria-label={`Поворот этикетки: ${orientation_manual} градусов`}
-                onClick={() => setOrientationManual((orientation_manual + 90) % 360)}
+                onClick={() =>
+                  setOrientationManual((orientation_manual + 90) % 360)
+                }
                 className="h-7 shrink-0 gap-1 px-2 text-[11px]"
               >
                 <RotateCw className="size-3.5 shrink-0" />
                 <span className="tabular-nums">{orientation_manual}°</span>
               </Button>
-
             </div>
           ) : (
             <div className="flex shrink-0 items-center gap-1">
