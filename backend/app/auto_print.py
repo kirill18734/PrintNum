@@ -323,7 +323,10 @@ def print_text(text, barcode=None, on_prepared=None):
 
             orientation = normalize_orientation(config.get("orientation", 0))
 
+            printed_font_height = None
+
             def draw_label(target_hdc, target_sizes):
+                nonlocal printed_font_height
                 draw_background(
                     target_hdc, target_sizes, config.get("background"),
                     config.get("opacity", 100),
@@ -340,7 +343,7 @@ def print_text(text, barcode=None, on_prepared=None):
                         data["force_left_header"], font_name,
                         data["header_bold"], False, reserved_right,
                     )
-                draw_main_text(
+                printed_font_height = draw_main_text(
                     target_hdc, data["main_text"], target_sizes, y_start_center,
                     True, data["is_bold"], font_name, reserved_right,
                     data["normal_suffix"], not data["is_bold"],
@@ -354,7 +357,7 @@ def print_text(text, barcode=None, on_prepared=None):
 
             print(
                 f"Отправлено. Шрифт: {font_name}, "
-                f"размер: {opt_h}px."
+                f"размер: {printed_font_height}px."
             )
 
         except Exception:
