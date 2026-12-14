@@ -6,6 +6,7 @@ from io import BytesIO
 from PIL import Image, ImageWin
 import win32ui
 import win32con
+import win32api
 
 from app.config import load_config
 from app.utils import calculate_dimensions
@@ -212,6 +213,10 @@ def render_manual_label(
             )
             previous_bitmap = memory_dc.SelectObject(bitmap)
             try:
+                memory_dc.FillSolidRect(
+                    (0, 0, render_sizes["width_px"], render_sizes["height_px"]),
+                    win32api.RGB(255, 255, 255),
+                )
                 memory_dc.SetBkMode(win32con.TRANSPARENT)
                 if content_type == "text":
                     draw_background(
