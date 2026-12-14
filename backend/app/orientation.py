@@ -70,10 +70,42 @@ def render_page(hdc, sizes, orientation, draw_content):
 
         draw_content(memory_dc, logical_sizes)
 
+        # Compatible bitmaps inherit the printer's native pixel format.
+        # Read the actual stride and bit depth instead of assuming 32-bpp.
+        bitmap_info = bitmap.GetInfo()
+        bits_per_pixel = bitmap_info["bmBitsPixel"] * bitmap_info["bmPlanes"]
+        stride = bitmap_info["bmWidthBytes"]
         raw = bitmap.GetBitmapBits(True)
-        image = Image.frombytes(
-            "RGB", (width, height), raw, "raw", "BGRX", 0, 1
-        ).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+
+        expected_size = stride * height
+        if len(raw) < expected_size:
+            raise ValueError(
+                "Принтер вернул неполные данные промежуточного изображения: "
+                f"{len(raw)} из {expected_size} байт"
+            )
+        raw = raw[:expected_size]
+
+        if bits_per_pixel == 1:
+            image = Image.frombytes(
+                "1", (width, height), raw, "raw", "1", stride, -1
+            ).convert("RGB")
+        elif bits_per_pixel == 8:
+            image = Image.frombytes(
+                "L", (width, height), raw, "raw", "L", stride, -1
+            ).convert("RGB")
+        elif bits_per_pixel == 24:
+            image = Image.frombytes(
+                "RGB", (width, height), raw, "raw", "BGR", stride, -1
+            )
+        elif bits_per_pixel == 32:
+            image = Image.frombytes(
+                "RGB", (width, height), raw, "raw", "BGRX", stride, -1
+            )
+        else:
+            raise ValueError(
+                "Неподдерживаемая глубина цвета bitmap принтера: "
+                f"{bits_per_pixel} бит"
+            )
 
         # The configured angle is clockwise as viewed on the finished label.
         image = image.rotate(-angle, resample=Image.Resampling.BICUBIC)
