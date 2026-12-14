@@ -1,6 +1,8 @@
 import win32ui
 import win32con
-from PIL import Image, ImageWin
+import win32gui
+
+from app.datamatrix_svg import generate_data_matrix_svg
 
 from app.config import load_config
 from app.resources import resource_session
@@ -213,43 +215,52 @@ def draw_main_text(
 
 
 def draw_data_matrix(hdc, value, sizes):
-    """Генерирует Data Matrix с размером модулей под этикетку и размещает справа сверху."""
-    from pystrich.datamatrix import DataMatrixData, DataMatrixEncoder
+    """Рисует Data Matrix из SVG-модулей без растягивания растрового изображения."""
+    svg, symbol_width, symbol_height, modules = generate_data_matrix_svg(value)
 
-    payload = DataMatrixData(value, auto_encoding=True)
+    # SVG задаёт геометрию в единицах модулей. Для физической печати
+    # выбираем один целый размер модуля в пикселях принтера.
+    max_width = int(sizes["width_px"] * 0.305)
+    max_height = int(sizes["height_px"] * 0.419)
 
-    # Сначала определяем количество модулей матрицы без масштабирования.
-    probe_image = DataMatrixEncoder(payload).get_pilimage(cellsize=1)
-    modules_w, modules_h = probe_image.size
-
-    # Увеличиваем допустимую область примерно на 12%, сохраняя ограничения этикетки.
-    code_size = min(
-        int(sizes["height_px"] * 0.419),
-        int(sizes["width_px"] * 0.305),
+    module_size = min(
+        max_width // symbol_width,
+        max_height // symbol_height,
     )
 
-    if code_size <= 0:
+    if module_size < 1:
         raise ValueError("Недостаточно места для Data Matrix")
 
-    # Генерируем код сразу с целочисленным размером модуля.
-    # Это сохраняет чёткие границы и не растягивает готовую растровую матрицу.
-    module_size = max(1, code_size // max(modules_w, modules_h))
-    image = (
-        DataMatrixEncoder(payload)
-        .get_pilimage(cellsize=module_size)
-        .convert("RGB")
-    )
+    image_width = symbol_width * module_size
+    image_height = symbol_height * module_size
 
-    x = sizes["width_px"] - sizes["margin_x"] - image.width
+    x = sizes["width_px"] - sizes["margin_x"] - image_width
     y = sizes["margin_y"]
 
-    ImageWin.Dib(image).draw(
-        hdc.GetHandleOutput(),
-        (x, y, x + image.width, y + image.height),
-    )
+    # SVG содержит только прямоугольные чёрные участки модулей.
+    # Рисуем эти векторные участки непосредственно через GDI,
+    # не передавая изображение через растровый resize/thumbnail.
+    brush = win32gui.CreateSolidBrush(0)
+    try:
+        hdc_handle = hdc.GetHandleOutput()
+        for module_x, module_y, module_w, module_h in modules:
+            left = x + module_x * module_size
+            top = y + module_y * module_size
+            right = left + module_w * module_size
+            bottom = top + module_h * module_size
 
-    # Оставляем свободную область под кодом, чтобы текст не заходил на него.
-    return image.width + max(1, sizes["margin_x"] // 2)
+            win32gui.FillRect(
+                hdc_handle,
+                (left, top, right, bottom),
+                brush,
+            )
+    finally:
+        win32gui.DeleteObject(brush)
+
+    # В SVG уже учтена quiet zone. Возвращаем фактическую ширину кода
+    # плюс небольшой промежуток, чтобы текст не пересекался с ним.
+    return image_width + max(1, sizes["margin_x"] // 2)
+
 def print_text(text, barcode=None, on_prepared=None):
     """Главная функция автоматической печати.
 
