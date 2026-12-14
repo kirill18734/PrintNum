@@ -23,6 +23,7 @@ interface PreviewPaperProps {
   textInputMode?: TextInputMode;
   sequenceValue?: string;
   background?: string;
+  rotation?: 0 | 90 | 180 | 270;
 }
 
 interface GeneratedCode {
@@ -111,6 +112,7 @@ export default function PreviewPaper({
   background = "Без фона",
   opacity,
   showBarcode = false,
+  rotation = 0,
 }: PreviewPaperProps) {
   const expandNumber = Number(expand) || 0;
   const isExpandActive = expandNumber > 0;
@@ -267,7 +269,7 @@ export default function PreviewPaper({
   // Общая разметка этикетки
   const label = (
     <div
-      style={fontStyle}
+      style={{ ...fontStyle, transform: rotation ? `rotate(${rotation}deg)` : undefined }}
       className={`relative flex flex-col justify-center items-center
         ${isExpandActive && mode === "autoprint" ? "w-25 h-15 p-1.5" : "w-36 h-24 p-2"}
         rounded-lg border border-border
