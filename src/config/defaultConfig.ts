@@ -10,8 +10,6 @@ export interface AppSettings {
   font: string;
   opacity: number;
   opacity_manual: number;
-  orientation: number;
-  orientation_manual: number;
   font_manual: string;
   showCodeText: boolean;
   background: string;
@@ -37,8 +35,6 @@ export const defaultConfig: AppSettings = {
   font_manual: "Arial",
   opacity: 50,
   opacity_manual: 50,
-  orientation: 0,
-  orientation_manual: 0,
   paper: "30*20",
   expand: "",
   theme: "system",
