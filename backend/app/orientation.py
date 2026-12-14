@@ -58,9 +58,11 @@ def render_page(hdc, sizes, orientation, draw_content):
     memory_dc = hdc.CreateCompatibleDC()
     bitmap = win32ui.CreateBitmap()
     previous_bitmap = None
+    bitmap_created = False
     try:
-        # Explicit 32-bpp avoids depending on the printer's native bit depth.
-        bitmap.CreateBitmap(width, height, 1, 32, None)
+        # Use the pywin32 API exposed by PyCBitmap and match the printer format.
+        bitmap.CreateCompatibleBitmap(hdc, width, height)
+        bitmap_created = True
         previous_bitmap = memory_dc.SelectObject(bitmap)
         memory_dc.SetMapMode(hdc.GetMapMode())
         memory_dc.SetBkMode(win32con.TRANSPARENT)
@@ -88,4 +90,5 @@ def render_page(hdc, sizes, orientation, draw_content):
         if previous_bitmap is not None:
             memory_dc.SelectObject(previous_bitmap)
         memory_dc.DeleteDC()
-        win32gui.DeleteObject(bitmap.GetHandle())
+        if bitmap_created:
+            win32gui.DeleteObject(bitmap.GetHandle())
