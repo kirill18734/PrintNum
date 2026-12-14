@@ -194,8 +194,7 @@ def render_manual_label(
             # Рендерим этикетку в bitmap процесса, затем поворачиваем его
             # и отправляем на принтер как изображение. Настройки DEVMODE,
             # ориентация драйвера и параметры Windows не изменяются.
-            memory_dc = win32ui.CreateDC()
-            memory_dc.CreateCompatibleDC()
+            memory_dc = hdc.CreateCompatibleDC()
             render_sizes = dict(sizes)
             if rotation in (90, 270):
                 render_sizes.update({
