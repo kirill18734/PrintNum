@@ -1,4 +1,3 @@
-
 import base64
 import binascii
 from io import BytesIO
@@ -97,7 +96,6 @@ def draw_code_image(hdc, image_data, sizes, show_code_text, text):
             )
         finally:
             hdc.SelectObject(previous_font)
-            
 
 
 def draw_label_text(hdc, text, sizes, bold, underline, font_name="Arial"):
@@ -194,8 +192,7 @@ def render_manual_label(
             # Рендерим этикетку в bitmap процесса, затем поворачиваем его
             # и отправляем на принтер как изображение. Настройки DEVMODE,
             # ориентация драйвера и параметры Windows не изменяются.
-            memory_dc = win32ui.CreateDC()
-            memory_dc.CreateCompatibleDC(hdc)
+            memory_dc = hdc.CreateCompatibleDC()
             render_sizes = dict(sizes)
             if rotation in (90, 270):
                 render_sizes.update({
@@ -207,7 +204,7 @@ def render_manual_label(
                 })
             bitmap = win32ui.CreateBitmap()
             bitmap.CreateCompatibleBitmap(
-                memory_dc,
+                hdc,
                 render_sizes["width_px"],
                 render_sizes["height_px"],
             )
