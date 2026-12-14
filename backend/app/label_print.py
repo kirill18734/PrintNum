@@ -19,6 +19,7 @@ CONTENT_TYPES = ("text", "barcode", "qr", "datamatrix")
 
 MAX_CONTENT_LENGTH = 4096
 MAX_CODE_IMAGE_SIZE = 4 * 1024 * 1024
+VALID_ROTATIONS = (0, 90, 180, 270)
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -158,6 +159,7 @@ def render_manual_label(
     bold=False,
     underline=False,
     show_code_text=False,
+    rotation=0,
     config=None,
 ):
     """Печатает текстовую этикетку или изображение кода."""
@@ -182,36 +184,73 @@ def render_manual_label(
             hdc.StartDoc(f"PrintNum: {content[:80]}")
             document_started = True
             hdc.StartPage()
-            hdc.SetBkMode(win32con.TRANSPARENT)
 
             sizes = calculate_dimensions(
                 hdc,
                 config.get("paper", "30*20"),
             )
 
-            if content_type == "text":
-                draw_background(
-                    hdc,
-                    sizes,
-                    config.get("background_manual"),
-                    config.get("opacity_manual", 100),
+            # Рендерим этикетку в bitmap процесса, затем поворачиваем его
+            # и отправляем на принтер как изображение. Настройки DEVMODE,
+            # ориентация драйвера и параметры Windows не изменяются.
+            memory_dc = hdc.CreateCompatibleDC()
+            bitmap = win32ui.CreateBitmap()
+            bitmap.CreateCompatibleBitmap(
+                hdc,
+                sizes["width_px"],
+                sizes["height_px"],
+            )
+            previous_bitmap = memory_dc.SelectObject(bitmap)
+            try:
+                memory_dc.SetBkMode(win32con.TRANSPARENT)
+                if content_type == "text":
+                    draw_background(
+                        memory_dc,
+                        sizes,
+                        config.get("background_manual"),
+                        config.get("opacity_manual", 100),
+                    )
+                    draw_label_text(
+                        memory_dc,
+                        content,
+                        sizes,
+                        bold,
+                        underline,
+                        font_name,
+                    )
+                else:
+                    draw_code_image(
+                        memory_dc,
+                        code_image,
+                        sizes,
+                        show_code_text,
+                        content,
+                    )
+
+                raw_bitmap = bitmap.GetBitmapBits(True)
+                rendered = Image.frombuffer(
+                    "RGB",
+                    (sizes["width_px"], sizes["height_px"]),
+                    raw_bitmap,
+                    "raw",
+                    "BGRX",
+                    0,
+                    1,
+                ).copy()
+                if rotation:
+                    rendered = rendered.rotate(-rotation, expand=True)
+                ImageWin.Dib(rendered).draw(
+                    hdc.GetHandleOutput(),
+                    (
+                        0,
+                        0,
+                        rendered.width,
+                        rendered.height,
+                    ),
                 )
-                draw_label_text(
-                    hdc,
-                    content,
-                    sizes,
-                    bold,
-                    underline,
-                    font_name,
-                )
-            else:
-                draw_code_image(
-                    hdc,
-                    code_image,
-                    sizes,
-                    show_code_text,
-                    content,
-                )
+            finally:
+                memory_dc.SelectObject(previous_bitmap)
+                memory_dc.DeleteDC()
 
             hdc.EndPage()
             hdc.EndDoc()
@@ -254,7 +293,13 @@ def parse_label_request(body):
             f"{MAX_CONTENT_LENGTH} символов"
         )
 
-    options = {}
+    rotation = body.get("rotation", 0)
+    if type(rotation) is not int or rotation not in VALID_ROTATIONS:
+        raise LabelRequestError(
+            "Поле rotation должно быть одним из значений 0, 90, 180 или 270"
+        )
+
+    options = {"rotation": rotation}
 
     for name in ("bold", "underline", "showCodeText"):
         value = body.get(name, False)
@@ -312,6 +357,7 @@ def parse_label_request(body):
         "bold": options["bold"],
         "underline": options["underline"],
         "show_code_text": options["showCodeText"],
+        "rotation": options["rotation"],
     }
 
 
