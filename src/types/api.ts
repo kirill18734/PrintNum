@@ -5,12 +5,10 @@ export interface PrinterDataResponse {
   listPrinters: string[];
   printerOnline: boolean;
   printQueue: StatusCardProps[];
-  /** Полные имена файлов в каталогах AppData/backgrounds и AppData/fonts. */
   backgrounds: string[];
   fonts: string[];
 }
 
-/** Метаданные шрифта, загруженного для Preview. */
 export interface FontItem {
   id: string;
   name: string;
@@ -22,7 +20,6 @@ export interface FontItem {
   base64: string;
 }
 
-/** Данные, отправляемые на POST /print-label. */
 export interface PrintLabelRequest {
   contentType: import("@/types/label").LabelContentType;
   content: string;
@@ -30,9 +27,9 @@ export interface PrintLabelRequest {
   bold?: boolean;
   underline?: boolean;
   showCodeText?: boolean;
+  rotation?: 0 | 90 | 180 | 270;
 }
 
-/** Ответ backend на POST /print-label. */
 export interface PrintLabelResponse {
   status: boolean;
 }
