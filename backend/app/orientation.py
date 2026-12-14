@@ -108,7 +108,11 @@ def render_page(hdc, sizes, orientation, draw_content):
             )
 
         # The configured angle is clockwise as viewed on the finished label.
-        image = image.rotate(-angle, resample=Image.Resampling.BICUBIC)
+        image = image.rotate(
+            -angle,
+            resample=Image.Resampling.BICUBIC,
+            expand=True,
+        )
         if image.size != (sizes["width_px"], sizes["height_px"]):
             raise ValueError(
                 "Размер промежуточного изображения не совпадает с размером этикетки"
