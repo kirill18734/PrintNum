@@ -193,12 +193,22 @@ def render_manual_label(
             # Рендерим этикетку в bitmap процесса, затем поворачиваем его
             # и отправляем на принтер как изображение. Настройки DEVMODE,
             # ориентация драйвера и параметры Windows не изменяются.
-            memory_dc = hdc.CreateCompatibleDC()
+            memory_dc = win32ui.CreateDC()
+            memory_dc.CreateCompatibleDC()
+            render_sizes = dict(sizes)
+            if rotation in (90, 270):
+                render_sizes.update({
+                    "width_px": sizes["height_px"],
+                    "height_px": sizes["width_px"],
+                    "margin_x": sizes["margin_y"],
+                    "margin_y": sizes["margin_x"],
+                    "max_allowed_w": sizes["height_px"] - sizes["margin_y"] * 2,
+                })
             bitmap = win32ui.CreateBitmap()
             bitmap.CreateCompatibleBitmap(
-                hdc,
-                sizes["width_px"],
-                sizes["height_px"],
+                memory_dc,
+                render_sizes["width_px"],
+                render_sizes["height_px"],
             )
             previous_bitmap = memory_dc.SelectObject(bitmap)
             try:
@@ -206,14 +216,14 @@ def render_manual_label(
                 if content_type == "text":
                     draw_background(
                         memory_dc,
-                        sizes,
+                        render_sizes,
                         config.get("background_manual"),
                         config.get("opacity_manual", 100),
                     )
                     draw_label_text(
                         memory_dc,
                         content,
-                        sizes,
+                        render_sizes,
                         bold,
                         underline,
                         font_name,
@@ -222,7 +232,7 @@ def render_manual_label(
                     draw_code_image(
                         memory_dc,
                         code_image,
-                        sizes,
+                        render_sizes,
                         show_code_text,
                         content,
                     )
@@ -230,7 +240,7 @@ def render_manual_label(
                 raw_bitmap = bitmap.GetBitmapBits(True)
                 rendered = Image.frombuffer(
                     "RGB",
-                    (sizes["width_px"], sizes["height_px"]),
+                    (render_sizes["width_px"], render_sizes["height_px"]),
                     raw_bitmap,
                     "raw",
                     "BGRX",
