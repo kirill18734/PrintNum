@@ -90,7 +90,6 @@ export default function AutoPrint({
             setIdNum={setIdNum}
             bold={bold}
             showBarcode={showBarcode}
-            orientation={orientation}
             setShowBarcode={setShowBarcode}
             orientation={orientation}
             setOrientation={setOrientation}
@@ -118,6 +117,7 @@ export default function AutoPrint({
             background={previewBackground ?? background}
             opacity={opacity}
             showBarcode={showBarcode}
+            orientation={orientation}
           />
         </div>
       </div>
