@@ -2,6 +2,7 @@ import {
   Barcode,
   Bold,
   Underline,
+  RotateCw,
   Grid3X3,
   QrCode,
   Text,
@@ -30,6 +31,8 @@ interface LabelStudioProps {
   setBold: (value: boolean) => void;
   underline: boolean;
   setUnderline: (value: boolean) => void;
+  orientation_manual: number;
+  setOrientationManual: (value: number) => void;
   showCodeText: boolean;
   setShowCodeText: (value: boolean) => void;
   sequence: SequenceConfig;
@@ -67,6 +70,8 @@ export default function SettingsCreatePaper({
   setBold,
   underline,
   setUnderline,
+  orientation_manual,
+  setOrientationManual,
   showCodeText,
   setShowCodeText,
   sequence,
@@ -305,6 +310,18 @@ export default function SettingsCreatePaper({
                 <span className="hidden min-[480px]:inline">Жирный</span>
               </Button>
               <Button type="button" size="sm" variant={underline ? "default" : "outline"} aria-pressed={underline} onClick={() => setUnderline(!underline)} className="h-7 shrink-0 gap-1.5 px-2 text-[11px]"><Underline className="size-3.5 shrink-0" /><span className="hidden min-[480px]:inline">Подчёркивание</span></Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                title="Поворот этикетки"
+                aria-label={`Поворот этикетки: ${orientation_manual} градусов`}
+                onClick={() => setOrientationManual((orientation_manual + 90) % 360)}
+                className="h-7 shrink-0 gap-1 px-2 text-[11px]"
+              >
+                <RotateCw className="size-3.5 shrink-0" />
+                <span className="tabular-nums">{orientation_manual}°</span>
+              </Button>
 
             </div>
           ) : (

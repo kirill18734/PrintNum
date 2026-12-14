@@ -128,6 +128,7 @@ export default function CreateLabel({
   const opacity_manual = useAppStore((state) => state.opacity_manual);
   const bold_manual = useAppStore((state) => state.bold_manual);
   const endLine_manual = useAppStore((state) => state.endLine_manual);
+  const orientation_manual = useAppStore((state) => state.orientation_manual);
   const showCodeText = useAppStore((state) => state.showCodeText);
   const font_manual = useAppStore((state) => state.font_manual);
   const background_manual = useAppStore((state) => state.background_manual);
@@ -154,6 +155,7 @@ export default function CreateLabel({
     setSetting("opacity_manual", value);
   const setBold_Manual = (value: boolean) => setSetting("bold_manual", value);
   const setEndLine_Manual = (value: boolean) => setSetting("endLine_manual", value);
+  const setOrientationManual = (value: number) => setSetting("orientation_manual", value);
   const setShowCodeText = (value: boolean) => setSetting("showCodeText", value);
 
   const updateLabelContent = (value: string) => {
@@ -272,6 +274,8 @@ export default function CreateLabel({
             setBold={setBold_Manual}
             underline={endLine_manual}
             setUnderline={setEndLine_Manual}
+            orientation_manual={orientation_manual}
+            setOrientationManual={setOrientationManual}
             opacity={opacity_manual}
             setOpacity={setOpacity_Manual}
             showCodeText={showCodeText}
@@ -302,6 +306,7 @@ export default function CreateLabel({
               sequenceValue={`${sequenceValues.length && sequenceValues[0]}`}
               background={previewBackground_Manual ?? background_manual}
               opacity={opacity_manual}
+              orientation={orientation_manual}
             />
             {/* Предпросмотр */}
 
