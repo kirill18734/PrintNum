@@ -14,6 +14,7 @@ interface PreviewPaperProps {
   bold?: boolean;
   opacity?: number;
   showBarcode?: boolean;
+  orientation?: number;
 
   mode: "autoprint" | "create";
   contentType?: LabelContentType;
@@ -111,6 +112,7 @@ export default function PreviewPaper({
   background = "Без фона",
   opacity,
   showBarcode = false,
+  orientation = 0,
 }: PreviewPaperProps) {
   const expandNumber = Number(expand) || 0;
   const isExpandActive = expandNumber > 0;
@@ -267,7 +269,7 @@ export default function PreviewPaper({
   // Общая разметка этикетки
   const label = (
     <div
-      style={fontStyle}
+      style={{ ...fontStyle, transform: `rotate(${orientation}deg)`, transformOrigin: "center" }}
       className={`relative flex flex-col justify-center items-center
         ${isExpandActive && mode === "autoprint" ? "w-25 h-15 p-1.5" : "w-36 h-24 p-2"}
         rounded-lg border border-border
@@ -356,7 +358,7 @@ export default function PreviewPaper({
   // Вторая этикетка для режима автоперестановки
   const nextLabel = (
     <div
-      style={fontStyle}
+      style={{ ...fontStyle, transform: `rotate(${orientation}deg)`, transformOrigin: "center" }}
       className="relative flex flex-col justify-center items-center
         w-25 h-15 p-1.5 rounded-lg
         border border-border bg-white text-black shadow-sm overflow-hidden"
