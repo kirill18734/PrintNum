@@ -154,8 +154,10 @@ export default function CreateLabel({
   const setOpacity_Manual = (value: number) =>
     setSetting("opacity_manual", value);
   const setBold_Manual = (value: boolean) => setSetting("bold_manual", value);
-  const setEndLine_Manual = (value: boolean) => setSetting("endLine_manual", value);
-  const setOrientationManual = (value: number) => setSetting("orientation_manual", value);
+  const setEndLine_Manual = (value: boolean) =>
+    setSetting("endLine_manual", value);
+  const setOrientationManual = (value: number) =>
+    setSetting("orientation_manual", value);
   const setShowCodeText = (value: boolean) => setSetting("showCodeText", value);
 
   const updateLabelContent = (value: string) => {
@@ -321,8 +323,8 @@ export default function CreateLabel({
                 </div>
               ) : (isSequenceMode ? sequenceValues : contentValues).length >
                 0 ? (
-                <div className="rounded-lg border border-primary/20 bg-primary/[0.04] p-2.5">
-                  <div className="flex items-center gap-2">
+                <div className="rounded-lg border border-primary/20 bg-primary/[0.04] p-2.5 mt-5">
+                  <div className="flex items-center gap-2 ">
                     <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
                       <Printer className="size-3.5" />
                     </div>
