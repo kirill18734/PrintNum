@@ -240,15 +240,31 @@ def render_manual_label(
                     )
 
                 raw_bitmap = bitmap.GetBitmapBits(True)
-                rendered = Image.frombuffer(
+                bitmap_info = bitmap.GetInfo()
+                bits_per_pixel = bitmap_info["bmBitsPixel"]
+                row_stride = bitmap_info["bmWidthBytes"]
+
+                # Совместимый bitmap наследует глубину цвета принтера:
+                # это может быть 24 bpp (BGR), а не только 32 bpp (BGRX).
+                raw_mode_by_bpp = {
+                    24: "BGR",
+                    32: "BGRX",
+                }
+                raw_mode = raw_mode_by_bpp.get(bits_per_pixel)
+                if raw_mode is None:
+                    raise RuntimeError(
+                        f"Неподдерживаемая глубина bitmap: {bits_per_pixel} bpp"
+                    )
+
+                rendered = Image.frombytes(
                     "RGB",
                     (render_sizes["width_px"], render_sizes["height_px"]),
                     raw_bitmap,
                     "raw",
-                    "BGRX",
-                    0,
-                    1,
-                ).copy()
+                    raw_mode,
+                    row_stride,
+                    -1,
+                )
                 if rotation:
                     rendered = rendered.rotate(-rotation, expand=True)
                 ImageWin.Dib(rendered).draw(
