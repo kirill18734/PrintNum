@@ -13,6 +13,7 @@ from app.text_layout import find_max_fitting_font_height
 from app.resources import resource_session
 from app.resources.fonts import get_configured_font_name
 from app.resources.backgrounds import draw_background
+from app.orientation import render_page, normalize_orientation
 
 
 CONTENT_TYPES = ("text", "barcode", "qr", "datamatrix")
@@ -189,29 +190,28 @@ def render_manual_label(
                 config.get("paper", "30*20"),
             )
 
-            if content_type == "text":
-                draw_background(
-                    hdc,
-                    sizes,
-                    config.get("background_manual"),
-                    config.get("opacity_manual", 100),
-                )
-                draw_label_text(
-                    hdc,
-                    content,
-                    sizes,
-                    bold,
-                    underline,
-                    font_name,
-                )
-            else:
-                draw_code_image(
-                    hdc,
-                    code_image,
-                    sizes,
-                    show_code_text,
-                    content,
-                )
+            orientation = normalize_orientation(
+                config.get("orientation_manual", 0)
+            )
+
+            def draw_label(target_hdc, target_sizes):
+                if content_type == "text":
+                    draw_background(
+                        target_hdc, target_sizes,
+                        config.get("background_manual"),
+                        config.get("opacity_manual", 100),
+                    )
+                    draw_label_text(
+                        target_hdc, content, target_sizes, bold, underline,
+                        font_name,
+                    )
+                else:
+                    draw_code_image(
+                        target_hdc, code_image, target_sizes,
+                        show_code_text, content,
+                    )
+
+            render_page(hdc, sizes, orientation, draw_label)
 
             hdc.EndPage()
             hdc.EndDoc()
