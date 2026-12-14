@@ -13,7 +13,7 @@ import type { PrinterPageProps } from "@/types/printer";
 import { generateSequence } from "@/shared/utils/generateSequence";
 import { parseNonEmptyLines } from "@/lib/parse-non-empty-lines";
 import { useLabelPrinting } from "./useLabelPrinting";
-import { AlertCircle, Printer } from "lucide-react";
+import { AlertCircle, Printer, RotateCw } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 const truncatePrintedValue = (value: string) =>
@@ -125,6 +125,7 @@ export default function CreateLabel({
   });
 
   const [contentType, setContentType] = useState<LabelContentType>("text");
+  const [rotation, setRotation] = useState<0 | 90 | 180 | 270>(0);
   const opacity_manual = useAppStore((state) => state.opacity_manual);
   const bold_manual = useAppStore((state) => state.bold_manual);
   const endLine_manual = useAppStore((state) => state.endLine_manual);
@@ -202,6 +203,7 @@ export default function CreateLabel({
     bold: bold_manual,
     underline: endLine_manual,
     showCodeText,
+    rotation,
   });
 
   // Пустое содержимое не должно запускать печать. Для диапазона проверяем
@@ -290,7 +292,14 @@ export default function CreateLabel({
             onPreviewBackground_Manual={setPreviewBackground_Manual}
           />
           <div className="flex flex-col w-full gap-2">
+            <div className="flex flex-col items-center gap-1">
+            <div className="flex items-center justify-end w-full">
+              <Button type="button" variant="outline" size="sm" onClick={() => setRotation((value) => ((value + 90) % 360) as 0 | 90 | 180 | 270)}>
+                <RotateCw className="size-4 mr-1" /> Поворот: {rotation}°
+              </Button>
+            </div>
             <PreviewPaper
+              rotation={rotation}
               mode="create"
               contentType={contentType}
               bold={bold_manual}
@@ -303,6 +312,7 @@ export default function CreateLabel({
               background={previewBackground_Manual ?? background_manual}
               opacity={opacity_manual}
             />
+            </div>
             {/* Предпросмотр */}
 
             {/* Existing summary area for sequence and multiline values. */}
