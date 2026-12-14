@@ -12,27 +12,19 @@ interface UseLabelPrintingOptions {
   bold: boolean;
   underline: boolean;
   showCodeText: boolean;
+  rotation: 0 | 90 | 180 | 270;
 }
 
-/** Manages single-label and multi-value sequential printing. */
 export function useLabelPrinting({
-  contentType,
-  content,
-  isSequenceMode,
-  sequenceValues,
-  bold,
-  underline,
-  showCodeText,
+  contentType, content, isSequenceMode, sequenceValues,
+  bold, underline, showCodeText, rotation,
 }: UseLabelPrintingOptions) {
   const [isPrinting, setIsPrinting] = useState(false);
   const [currentPrintingItem, setCurrentPrintingItem] = useState("");
   const stopPrinting = useRef(false);
 
   const startPrinting = async () => {
-    const values = isSequenceMode
-      ? sequenceValues
-      : parseNonEmptyLines(content);
-
+    const values = isSequenceMode ? sequenceValues : parseNonEmptyLines(content);
     if (!values.length) return;
     setIsPrinting(true);
     setCurrentPrintingItem("");
@@ -40,32 +32,17 @@ export function useLabelPrinting({
 
     try {
       for (const item of values) {
-        if (stopPrinting.current) {
-          console.log("Печать остановлена пользователем");
-          break;
-        }
-
+        if (stopPrinting.current) break;
         setCurrentPrintingItem(item);
-
         try {
-          // Generate a fresh image for each code value. Printing must not depend
-          // on whether the asynchronous preview image has finished generating.
-          const itemCodeImage =
-            contentType === "text"
-              ? undefined
-              : (await generateCodeImage(contentType, item)).image;
-
+          const itemCodeImage = contentType === "text"
+            ? undefined
+            : (await generateCodeImage(contentType, item)).image;
           if (stopPrinting.current) break;
-
           const response = await backendClient.printLabel({
-            contentType,
-            content: item,
-            codeImage: itemCodeImage,
-            bold,
-            underline,
-            showCodeText,
+            contentType, content: item, codeImage: itemCodeImage,
+            bold, underline, showCodeText, rotation,
           });
-
           if (!response.status) {
             console.error(`Backend не подтвердил отправку значения "${item}". Очередь остановлена.`);
             break;
@@ -84,14 +61,10 @@ export function useLabelPrinting({
     }
   };
 
-  const stopSequencePrinting = () => {
-    stopPrinting.current = true;
-  };
-
   return {
     isPrinting,
     currentPrintingItem,
     startPrinting,
-    stopSequencePrinting,
+    stopSequencePrinting: () => { stopPrinting.current = true; },
   };
 }
