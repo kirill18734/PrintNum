@@ -26,7 +26,6 @@ export default function AutoPrint({
   const opacity = useAppStore((state) => state.opacity);
   const bold = useAppStore((state) => state.bold);
   const showBarcode = useAppStore((state) => state.showBarcode);
-  const orientation = useAppStore((state) => state.orientation);
   const printJobs = useAppStore((state) => state.printJobs);
   const background = useAppStore((state) => state.background);
   const [previewFont, setPreviewFont] = useState<string | undefined>();
@@ -53,7 +52,6 @@ export default function AutoPrint({
   const setExpand = (value: string) => setSetting("expand", value);
   const setBold = (value: boolean) => setSetting("bold", value);
   const setShowBarcode = (value: boolean) => setSetting("showBarcode", value);
-  const setOrientation = (value: number) => setSetting("orientation", value);
   const setOpacity = (value: number) => setSetting("opacity", value);
 
   return (
@@ -90,10 +88,7 @@ export default function AutoPrint({
             setIdNum={setIdNum}
             bold={bold}
             showBarcode={showBarcode}
-            orientation={orientation}
             setShowBarcode={setShowBarcode}
-            orientation={orientation}
-            setOrientation={setOrientation}
             font={font}
             background={background}
             dataBackgrounds={dataBackgrounds}
