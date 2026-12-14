@@ -37,13 +37,7 @@ def list_printers():
 
 
 def calculate_dimensions(hdc, paper_size_str):
-    """Рассчитывает область этикетки с учётом ориентации драйвера.
-
-    HORZRES/VERTRES возвращают доступную печатную область уже в системе
-    координат, выбранной драйвером (portrait/landscape). Поэтому размеры
-    из конфигурации приводятся к этой ориентации и ограничиваются реальной
-    областью печати, а не физическим размером листа за пределами printable area.
-    """
+    """Переводит физические размеры бумаги из мм в пиксели принтера."""
     try:
         width_mm, height_mm = map(int, paper_size_str.split("*"))
     except (ValueError, AttributeError):
@@ -56,39 +50,15 @@ def calculate_dimensions(hdc, paper_size_str):
 
     dpi_x = hdc.GetDeviceCaps(win32con.LOGPIXELSX)
     dpi_y = hdc.GetDeviceCaps(win32con.LOGPIXELSY)
-    printable_w = hdc.GetDeviceCaps(win32con.HORZRES)
-    printable_h = hdc.GetDeviceCaps(win32con.VERTRES)
 
     if dpi_x <= 0 or dpi_y <= 0:
         raise ValueError("Не удалось определить DPI принтера")
-    if printable_w <= 0 or printable_h <= 0:
-        raise ValueError("Не удалось определить печатную область принтера")
 
-    # GDI сообщает размеры printable area уже с учётом ориентации DEVMODE.
-    # Сопоставляем пропорции, чтобы при повороте на 90/270 не рисовать
-    # портретный макет в альбомной системе координат (и наоборот).
-    configured_landscape = width_mm > height_mm
-    device_landscape = printable_w > printable_h
-    if configured_landscape != device_landscape:
-        width_mm, height_mm = height_mm, width_mm
-
-    requested_w = int((width_mm / 25.4) * dpi_x)
-    requested_h = int((height_mm / 25.4) * dpi_y)
-
-    # Некоторые драйверы возвращают printable area меньше физического
-    # размера носителя из-за аппаратных непечатаемых полей.
-    width_px = min(requested_w, printable_w)
-    height_px = min(requested_h, printable_h)
+    width_px = int((width_mm / 25.4) * dpi_x)
+    height_px = int((height_mm / 25.4) * dpi_y)
 
     margin_x = int(width_px * 0.05)
     margin_y = int(height_px * 0.05)
-
-    logger.debug(
-        "Геометрия этикетки: paper=%sx%s мм, dpi=%sx%s, "
-        "printable=%sx%s px, canvas=%sx%s px",
-        width_mm, height_mm, dpi_x, dpi_y,
-        printable_w, printable_h, width_px, height_px,
-    )
 
     return {
         "width_px": width_px,
