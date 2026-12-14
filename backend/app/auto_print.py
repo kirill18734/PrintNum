@@ -3,6 +3,7 @@ import win32con
 import win32gui
 
 from app.datamatrix_svg import generate_data_matrix_svg
+from app.orientation import render_page, normalize_orientation
 
 from app.config import load_config
 from app.resources import resource_session
@@ -320,44 +321,32 @@ def print_text(text, barcode=None, on_prepared=None):
                 config.get("paper", "30*20"),
             )
 
-            # Фон рисуется до текста, чтобы не перекрывать содержимое этикетки.
-            draw_background(
-                hdc,
-                sizes,
-                config.get("background"),
-                config.get("opacity", 100),
-            )
+            orientation = normalize_orientation(config.get("orientation", 0))
 
-            reserved_right = 0
-            if config.get("showBarcode", True) and barcode:
-                reserved_right = draw_data_matrix(hdc, str(barcode), sizes)
-
-            y_start_center = sizes["margin_y"]
-
-            if data["show_header"] and data["header_text"]:
-                y_start_center = draw_header(
-                    hdc,
-                    text=data["header_text"],
-                    sizes=sizes,
-                    force_left=data["force_left_header"],
-                    font_name=font_name,
-                    is_bold=data["header_bold"],
-                    is_underlined=False,
-                    reserved_right=reserved_right,
+            def draw_label(target_hdc, target_sizes):
+                draw_background(
+                    target_hdc, target_sizes, config.get("background"),
+                    config.get("opacity", 100),
+                )
+                reserved_right = 0
+                if config.get("showBarcode", True) and barcode:
+                    reserved_right = draw_data_matrix(
+                        target_hdc, str(barcode), target_sizes
+                    )
+                y_start_center = target_sizes["margin_y"]
+                if data["show_header"] and data["header_text"]:
+                    y_start_center = draw_header(
+                        target_hdc, data["header_text"], target_sizes,
+                        data["force_left_header"], font_name,
+                        data["header_bold"], False, reserved_right,
+                    )
+                draw_main_text(
+                    target_hdc, data["main_text"], target_sizes, y_start_center,
+                    True, data["is_bold"], font_name, reserved_right,
+                    data["normal_suffix"], not data["is_bold"],
                 )
 
-            opt_h = draw_main_text(
-                hdc,
-                text=data["main_text"],
-                sizes=sizes,
-                y_start=y_start_center,
-                is_bold=data["is_bold"],
-                font_name=font_name,
-                reserved_right=reserved_right,
-                normal_suffix=data["normal_suffix"],
-                suffix_underlined=not data["is_bold"],
-                is_underlined=True,
-            )
+            render_page(hdc, sizes, orientation, draw_label)
 
             hdc.EndPage()
             hdc.EndDoc()
