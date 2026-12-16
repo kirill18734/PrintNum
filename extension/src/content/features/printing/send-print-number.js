@@ -12,6 +12,7 @@
     [PATH.receivingPutApi]: handleMovementResponse, // раздел "Приемка"
     [PATH.outboundArticleApi]: handleInboundResponse, // раздел "Выдача"
     [PATH.receiveByScanApi]: handleReceiveByScanResponse,
+    [PATH.receiveByScanV2Api]: handleReceiveByScanResponse,
   };
 
   async function sendPrintData(printData) {
