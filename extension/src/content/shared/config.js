@@ -45,6 +45,7 @@
     receivingPutApi: "/api2/address-storage/Movement/put/v2",
     surplusReceive: "/api2/inbound/clearing/surplus-article/receive",
     receiveByScanApi: "/p-api/inbound/ReceiveByScan",
+    receiveByScanV2Api: "/p-api/inbound/Receive/ReceiveByScanV2",
     // Раздел "Выдача"
     outboundArticleApi: "/p-api/inbound/Articles/GetReceivedArticleInfo",
     // Раздел "Перемещение товаров"
