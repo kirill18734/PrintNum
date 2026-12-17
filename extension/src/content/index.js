@@ -1,144 +1,70 @@
 // Initializes and synchronizes extension feature settings in local storage.
 window.PrintNum.featureSettingsReady = (async function () {
-  const { banners, autoscripts, qrCodes } = window.PrintNum.config;
-  const { getLocal: get_local_storage, setLocal: set_local_storage } =
-    window.PrintNum.storage;
+  const { banners, autoscripts, hotkeys, qrCodes } = window.PrintNum.config;
+  const { getLocal, setLocal } = window.PrintNum.storage;
 
   try {
-    // Собираем актуальные имена из новой структуры констант
-    const namesBanners = banners.map((item) => item.name);
-    const namesAutoscripts = autoscripts.map((item) => item.name);
-    const namesQrCommands = qrCodes.map((item) => item.name);
-
-    // Проверяем флаг первого запуска
-    const isInitialized = await get_local_storage("isInitialized");
-
-    // 1. ПЕРВЫЙ ЗАПУСК: Инициализируем хранилище дефолтными значениями
-    if (!isInitialized) {
-      await set_local_storage("isInitialized", true);
-
-      await set_local_storage("banners", namesBanners);
-      await set_local_storage("offBanners", []); // Баннеры по умолчанию включены
-
-      await set_local_storage("autoscripts", namesAutoscripts);
-      await set_local_storage("offAutoscripts", namesAutoscripts); // По умолчанию выключены
-
-      await set_local_storage("qrCodes", namesQrCommands);
-      await set_local_storage("offQrCodes", namesQrCommands); // По умолчанию выключены
+    const names = {
+      banners: banners.map((item) => item.name),
+      autoscripts: autoscripts.map((item) => item.name),
+      hotkeys: hotkeys.map((item) => item.name),
+      qrCodes: qrCodes.map((item) => item.name),
+    };
+    const initialized = await getLocal("isInitialized");
+    if (!initialized) {
+      await setLocal("isInitialized", true);
+      for (const [key, values] of Object.entries(names)) {
+        await setLocal(key, values);
+        await setLocal("off" + key[0].toUpperCase() + key.slice(1),
+          key === "banners" ? [] : values);
+      }
       return;
     }
 
-    // 2. НЕ ПЕРВЫЙ ЗАПУСК: Получаем текущее состояние
-    const storageBanners = await get_local_storage("banners");
-    const storageOffBanners = await get_local_storage("offBanners");
-    const storageAutoscripts = await get_local_storage("autoscripts");
-    const storageOffAutoscripts = await get_local_storage("offAutoscripts");
-    const storageQrCodes = await get_local_storage("qrCodes");
-    const storageOffQrCodes = await get_local_storage("offQrCodes");
+    const keys = ["banners","offBanners","autoscripts","offAutoscripts",
+      "hotkeys","offHotkeys","qrCodes","offQrCodes"];
+    const stored = {};
+    for (const key of keys) stored[key] = await getLocal(key);
 
-    // Хелпер для основных списков: добавляет новые элементы, удаляет исчезнувшие из констант
-    const syncArray = (current, targetNames) => {
-      const currentArr = Array.isArray(current) ? current : [];
-      const targetSet = new Set(targetNames);
-
-      // Удаляем то, чего больше нет в константах
-      const filtered = currentArr.filter((item) => targetSet.has(item));
-
-      // Добавляем новые элементы, которых ещё нет в хранилище
-      const filteredSet = new Set(filtered);
-      for (const name of targetNames) {
-        if (!filteredSet.has(name)) {
-          filtered.push(name);
-        }
+    const sync = (current, target) => {
+      const result = Array.isArray(current)
+        ? current.filter((value) => target.includes(value)) : [];
+      for (const value of target) if (!result.includes(value)) result.push(value);
+      return result;
+    };
+    const syncOff = (current, target, previous, disableNew = true) => {
+      const result = Array.isArray(current)
+        ? current.filter((value) => target.includes(value)) : [];
+      if (disableNew) {
+        const old = Array.isArray(previous) ? previous : [];
+        for (const value of target)
+          if (!old.includes(value) && !result.includes(value)) result.push(value);
       }
-      return filtered;
+      return result;
     };
+    const changed = (a,b) => !Array.isArray(a) || a.length !== b.length ||
+      b.some((v) => !a.includes(v));
 
-    // Хелпер для списков отключений: удаляет старое.
-    // Если autoOff = true, то абсолютно новые элементы из констант ОН ТОЖЕ выключит (добавит в off список)
-    const syncOffArraySmart = (
-      currentOff,
-      targetNames,
-      mainStorage,
-      autoOff = false,
-    ) => {
-      const currentOffArr = Array.isArray(currentOff) ? currentOff : [];
-      const mainStorageArr = Array.isArray(mainStorage) ? mainStorage : [];
+    const next = {};
+    for (const key of Object.keys(names)) next[key] = sync(stored[key], names[key]);
+    next.offBanners = syncOff(stored.offBanners,names.banners,stored.banners,false);
+    next.offAutoscripts = syncOff(stored.offAutoscripts,names.autoscripts,stored.autoscripts);
+    next.offQrCodes = syncOff(stored.offQrCodes,names.qrCodes,stored.qrCodes);
 
-      const targetSet = new Set(targetNames);
-      const mainStorageSet = new Set(mainStorageArr);
-
-      // 1. Удаляем из списка отключённых то, чего вообще больше нет в константах
-      const filtered = currentOffArr.filter((item) => targetSet.has(item));
-      const filteredSet = new Set(filtered);
-
-      // 2. Если включен autoOff: ищем новые элементы, которых никогда не было в основном хранилище,
-      // и принудительно добавляем их в список отключённых (чтобы они были выключены по умолчанию)
-      if (autoOff) {
-        for (const name of targetNames) {
-          if (!mainStorageSet.has(name) && !filteredSet.has(name)) {
-            filtered.push(name);
-          }
-        }
-      }
-      return filtered;
-    };
-
-    // Хелпер проверки изменений (порядок элементов не важен, важен состав)
-    const isChanged = (arr1, arr2) => {
-      if (!Array.isArray(arr1) || !Array.isArray(arr2)) return true;
-      if (arr1.length !== arr2.length) return true;
-      const set1 = new Set(arr1);
-      return arr2.some((item) => !set1.has(item));
-    };
-
-    // Вычисляем новые валидные массивы основных списков
-    const nextBanners = syncArray(storageBanners, namesBanners);
-    const nextAutoscripts = syncArray(storageAutoscripts, namesAutoscripts);
-    const nextQrCodes = syncArray(storageQrCodes, namesQrCommands);
-
-    // Вычисляем новые массивы отключений (с умным добавлением новинок)
-    // Для баннеров autoOff = false (новые баннеры будут работать сразу)
-    const nextOffBanners = syncOffArraySmart(
-      storageOffBanners,
-      namesBanners,
-      storageBanners,
-      false,
-    );
-    // Для скриптов и QR autoOff = true (новые скрипты добавятся в off-список)
-    const nextOffAutoscripts = syncOffArraySmart(
-      storageOffAutoscripts,
-      namesAutoscripts,
-      storageAutoscripts,
-      true,
-    );
-    const nextOffQrCodes = syncOffArraySmart(
-      storageOffQrCodes,
-      namesQrCommands,
-      storageQrCodes,
-      true,
-    );
-
-    // Записываем обновления по отдельности и только при наличии изменений
-    if (isChanged(storageBanners, nextBanners)) {
-      await set_local_storage("banners", nextBanners);
+    const confirmName = "Подтверждение выдачи (2x Enter)";
+    const payAgainName = "Повторить оплату (2x Enter)";
+    if (!Array.isArray(stored.hotkeys)) {
+      next.offHotkeys = [];
+      if ((stored.offAutoscripts || []).includes(confirmName))
+        next.offHotkeys.push(confirmName);
+      next.offHotkeys.push(payAgainName);
+    } else {
+      next.offHotkeys = syncOff(stored.offHotkeys,names.hotkeys,stored.hotkeys);
     }
-    if (isChanged(storageOffBanners, nextOffBanners)) {
-      await set_local_storage("offBanners", nextOffBanners);
-    }
-    if (isChanged(storageAutoscripts, nextAutoscripts)) {
-      await set_local_storage("autoscripts", nextAutoscripts);
-    }
-    if (isChanged(storageQrCodes, nextQrCodes)) {
-      await set_local_storage("qrCodes", nextQrCodes);
-    }
-    if (isChanged(storageOffAutoscripts, nextOffAutoscripts)) {
-      await set_local_storage("offAutoscripts", nextOffAutoscripts);
-    }
-    if (isChanged(storageOffQrCodes, nextOffQrCodes)) {
-      await set_local_storage("offQrCodes", nextOffQrCodes);
-    }
-  } catch (err) {
-    console.error(err);
+
+    for (const [key,value] of Object.entries(next))
+      if (changed(stored[key],value)) await setLocal(key,value);
+  } catch (error) {
+    console.error(error);
   }
 })();

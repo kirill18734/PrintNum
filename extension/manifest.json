@@ -35,7 +35,7 @@
         "src/content/features/qr-codes/handler.js",
         "src/content/features/autoscripts/box.js",
         "src/content/features/autoscripts/package.js",
-        "src/content/features/autoscripts/confirm-on-enter.js",
+        "src/content/features/hotkeys/confirm-on-enter.js",
         "src/content/features/autoscripts/confirm-placement.js",
         "src/content/features/printing/send-print-number.js",
         "src/content/features/printing/send-ozon-shelf.js",

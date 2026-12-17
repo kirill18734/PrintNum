@@ -280,16 +280,12 @@
   const autoscripts = [
     { id: "package", name: "Упаковки Ozon нет в наличии", path: PATH.package },
     { id: "box", name: "Перенести тарники в перевозку", path: PATH.package },
-    {
-      id: "confirm",
-      name: "Подтверждение выдачи (2x Enter)",
-      path: PATH.order,
-    },
-    {
-      id: "confirm-placement",
-      name: "Автоподтверждение размещения",
-      path: PATH.order,
-    },
+    { id: "confirm-placement", name: "Автоподтверждение размещения", path: PATH.order },
+  ];
+
+  const hotkeys = [
+    { id: "confirm", name: "Подтверждение выдачи (2x Enter)", path: PATH.order },
+    { id: "pay-again", name: "Повторить оплату (2x Enter)", path: PATH.order },
   ];
 
   const banners = [
@@ -313,6 +309,7 @@
     PATH,
     qrCodes,
     autoscripts,
+    hotkeys,
     banners,
   };
 })();
