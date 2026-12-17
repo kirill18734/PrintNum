@@ -4,13 +4,16 @@
   const keyListeners = [];
   const SCANNER_MAX_INTERVAL = 100;
   const SCANNER_RESET_TIMEOUT = 500;
+  const SCANNER_MIN_LENGTH = 6;
   let scanBuffer = "";
   let resetTimeout = null;
   let lastCharacterAt = 0;
+  let scannerCandidate = true;
 
   function resetScanBuffer() {
     scanBuffer = "";
     lastCharacterAt = 0;
+    scannerCandidate = true;
     if (resetTimeout) clearTimeout(resetTimeout);
     resetTimeout = null;
   }
@@ -28,7 +31,7 @@
     if (event.key.length === 1) {
       const now = Date.now();
       if (lastCharacterAt && now - lastCharacterAt > SCANNER_MAX_INTERVAL) {
-        scanBuffer = "";
+        scannerCandidate = false;
       }
       lastCharacterAt = now;
       scanBuffer += event.key;
@@ -40,7 +43,8 @@
 
     if (event.key === "Enter") {
       const isScannerInput =
-        scanBuffer.length > 0 &&
+        scannerCandidate &&
+        scanBuffer.length >= SCANNER_MIN_LENGTH &&
         lastCharacterAt > 0 &&
         Date.now() - lastCharacterAt <= SCANNER_RESET_TIMEOUT;
 
