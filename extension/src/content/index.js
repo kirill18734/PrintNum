@@ -20,14 +20,6 @@ window.PrintNum.featureSettingsReady = (async () => {
       let current = await getLocal(key);
       let currentOff = await getLocal(offKey);
 
-      // Migrate the old confirmation hotkey from autoscripts to hotkeys.
-      if (key === "hotkeys" && !Array.isArray(current)) {
-        const confirmName = "Подтверждение выдачи (2x Enter)";
-        current = values.includes(confirmName) ? [confirmName] : [];
-        currentOff = (await getLocal("offAutoscripts")) || [];
-        currentOff = currentOff.includes(confirmName) ? [confirmName] : [];
-      }
-
       current = Array.isArray(current) ? current : [];
       currentOff = Array.isArray(currentOff) ? currentOff : [];
 
