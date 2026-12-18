@@ -21,8 +21,8 @@
       const bannerElement = await waitLoadElement(selector);
       if (!bannerElement) return;
 
-      // Проверяем, отключен ли этот баннер пользователем
-      const shouldHide = offBannersList.includes(name);
+      // Баннер из offBanners должен отображаться, остальные скрываются
+      const shouldHide = !offBannersList.includes(name);
 
       // Управляем отображением
       if (shouldHide && bannerElement.style.display !== "none") {
@@ -46,10 +46,10 @@
     );
     if (!activeConfigs.length) return;
 
-    // 2. Получаем список скрытых баннеров из хранилища ОДИН раз для всех активных настроек
+    // 2. Получаем список баннеров из offBanners один раз для всех активных настроек
     const offBanners = (await get_local_storage("offBanners")) || [];
 
-    // 3. Запускаем обработку для каждого подходящего баннера
+    // 3. Запускаем обработку каждого подходящего баннера
     activeConfigs.forEach((config) => {
       runScript(config, offBanners);
     });
