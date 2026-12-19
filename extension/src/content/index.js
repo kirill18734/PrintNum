@@ -13,7 +13,7 @@ window.PrintNum.featureSettingsReady = (async () => {
     if (isInitialized && currentVersion === SETTINGS_VERSION) return;
 
     const settings = [
-      { key: "banners", values: banners.map(({ name }) => name), autoOff: false },
+      { key: "banners", values: banners.map(({ name }) => name), autoOff: true },
       { key: "autoscripts", values: autoscripts.map(({ name }) => name), autoOff: true },
       { key: "hotkeys", values: hotkeys.map(({ name }) => name), autoOff: true },
       { key: "qrCodes", values: qrCodes.map(({ name }) => name), autoOff: true },
