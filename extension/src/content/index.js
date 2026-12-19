@@ -16,19 +16,24 @@ window.PrintNum.featureSettingsReady = (async () => {
     ];
 
     const storedValues = await Promise.all(
-      settings.map(({ key }) => getLocal(key)),
+      settings.map(async ({ key }) => ({
+        values: await getLocal(key),
+        off: await getLocal("off" + key[0].toUpperCase() + key.slice(1)),
+      })),
     );
     const isFirstRun =
       currentVersion === false &&
-      storedValues.every((value) => !Array.isArray(value));
+      storedValues.every(
+        ({ values, off }) =>
+          !Array.isArray(values) && !Array.isArray(off),
+      );
 
     for (let index = 0; index < settings.length; index += 1) {
       const { key, values, autoOff } = settings[index];
       const offKey = "off" + key[0].toUpperCase() + key.slice(1);
       const stored = storedValues[index];
-      const current = Array.isArray(stored) ? stored : [];
-      const currentOffValue = await getLocal(offKey);
-      const currentOff = Array.isArray(currentOffValue) ? currentOffValue : [];
+      const current = Array.isArray(stored.values) ? stored.values : [];
+      const currentOff = Array.isArray(stored.off) ? stored.off : [];
 
       const updatedValues = isFirstRun
         ? [...values]
