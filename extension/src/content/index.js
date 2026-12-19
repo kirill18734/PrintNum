@@ -5,9 +5,14 @@ window.PrintNum.featureSettingsReady = (async () => {
   const { getLocal, setLocal } = window.PrintNum.storage;
 
   try {
-    const currentVersion = await getLocal("settingsVersion");
-    if (currentVersion === SETTINGS_VERSION) return;
+    const [currentVersion, isInitialized] = await Promise.all([
+      getLocal("settingsVersion"),
+      getLocal("isInitialized"),
+    ]);
 
+    if (isInitialized === true && currentVersion === SETTINGS_VERSION) return;
+
+    const isFirstRun = isInitialized !== true;
     const settings = [
       { key: "banners", values: banners.map(({ name }) => name), autoOff: false },
       { key: "autoscripts", values: autoscripts.map(({ name }) => name), autoOff: true },
@@ -21,12 +26,6 @@ window.PrintNum.featureSettingsReady = (async () => {
         off: await getLocal("off" + key[0].toUpperCase() + key.slice(1)),
       })),
     );
-    const isFirstRun =
-      currentVersion === false &&
-      storedValues.every(
-        ({ values, off }) =>
-          !Array.isArray(values) && !Array.isArray(off),
-      );
 
     for (let index = 0; index < settings.length; index += 1) {
       const { key, values, autoOff } = settings[index];
@@ -56,6 +55,7 @@ window.PrintNum.featureSettingsReady = (async () => {
     }
 
     await setLocal("settingsVersion", SETTINGS_VERSION);
+    await setLocal("isInitialized", true);
   } catch (error) {
     console.error("Settings synchronization failed:", error);
     throw error;
