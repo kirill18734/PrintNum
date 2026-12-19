@@ -12,7 +12,6 @@ window.PrintNum.featureSettingsReady = (async () => {
 
     if (isInitialized && currentVersion === SETTINGS_VERSION) return;
 
-    const isFirstRun = !isInitialized;
     const settings = [
       { key: "banners", values: banners.map(({ name }) => name), autoOff: false },
       { key: "autoscripts", values: autoscripts.map(({ name }) => name), autoOff: true },
@@ -34,14 +33,14 @@ window.PrintNum.featureSettingsReady = (async () => {
       const current = Array.isArray(stored.values) ? stored.values : [];
       const currentOff = Array.isArray(stored.off) ? stored.off : [];
 
-      const updatedValues = isFirstRun
+      const updatedValues = !isInitialized
         ? [...values]
         : [
             ...current.filter((name) => values.includes(name)),
             ...values.filter((name) => !current.includes(name)),
           ];
 
-      const updatedOff = isFirstRun
+      const updatedOff = !isInitialized
         ? (autoOff ? [...values] : [])
         : [
             ...currentOff.filter((name) => updatedValues.includes(name)),
