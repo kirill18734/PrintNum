@@ -1,38 +1,60 @@
 // Initializes feature settings only when their schema version changes.
 window.PrintNum.featureSettingsReady = (async () => {
-  const SETTINGS_VERSION = 1;
+  const SETTINGS_VERSION = 2;
   const { banners, autoscripts, hotkeys, qrCodes } = window.PrintNum.config;
   const { getLocal, setLocal } = window.PrintNum.storage;
 
   try {
-    const currentVersion = await getLocal("settingsVersion");
-    if (currentVersion === SETTINGS_VERSION) return;
+    const [currentVersion, isInitialized] = await Promise.all([
+      getLocal("settingsVersion"),
+      getLocal("isInitialized"),
+    ]);
 
-    const settings = {
-      banners: banners.map((item) => item.name),
-      autoscripts: autoscripts.map((item) => item.name),
-      hotkeys: hotkeys.map((item) => item.name),
-      qrCodes: qrCodes.map((item) => item.name),
-    };
+    if (isInitialized && currentVersion === SETTINGS_VERSION) return;
 
-    for (const [key, values] of Object.entries(settings)) {
+    const settings = [
+      { key: "banners", values: banners.map(({ name }) => name), autoOff: true },
+      { key: "autoscripts", values: autoscripts.map(({ name }) => name), autoOff: true },
+      { key: "hotkeys", values: hotkeys.map(({ name }) => name), autoOff: true },
+      { key: "qrCodes", values: qrCodes.map(({ name }) => name), autoOff: true },
+    ];
+
+    const storedValues = await Promise.all(
+      settings.map(async ({ key }) => ({
+        values: await getLocal(key),
+        off: await getLocal("off" + key[0].toUpperCase() + key.slice(1)),
+      })),
+    );
+
+    for (let index = 0; index < settings.length; index += 1) {
+      const { key, values, autoOff } = settings[index];
       const offKey = "off" + key[0].toUpperCase() + key.slice(1);
-      let current = await getLocal(key);
-      let currentOff = await getLocal(offKey);
+      const stored = storedValues[index];
+      const current = Array.isArray(stored.values) ? stored.values : [];
+      const currentOff = Array.isArray(stored.off) ? stored.off : [];
 
-      current = Array.isArray(current) ? current : [];
-      currentOff = Array.isArray(currentOff) ? currentOff : [];
+      const updatedValues = !isInitialized
+        ? [...values]
+        : [
+            ...current.filter((name) => values.includes(name)),
+            ...values.filter((name) => !current.includes(name)),
+          ];
 
-      const updatedOff = [
-        ...currentOff.filter((name) => values.includes(name)),
-        ...values.filter((name) => !current.includes(name)),
-      ];
+      const updatedOff = !isInitialized
+        ? (autoOff ? [...values] : [])
+        : [
+            ...currentOff.filter((name) => updatedValues.includes(name)),
+            ...values.filter(
+              (name) => !current.includes(name) && autoOff,
+            ),
+          ];
 
-      await setLocal(key, values);
+      await setLocal(key, updatedValues);
       await setLocal(offKey, [...new Set(updatedOff)]);
     }
 
     await setLocal("settingsVersion", SETTINGS_VERSION);
+    await setLocal("isInitialized", true);
   } catch (error) {
     console.error("Settings synchronization failed:", error);
     throw error;
