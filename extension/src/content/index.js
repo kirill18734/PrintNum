@@ -10,9 +10,9 @@ window.PrintNum.featureSettingsReady = (async () => {
       getLocal("isInitialized"),
     ]);
 
-    if (isInitialized === true && currentVersion === SETTINGS_VERSION) return;
+    if (isInitialized && currentVersion === SETTINGS_VERSION) return;
 
-    const isFirstRun = isInitialized !== true;
+    const isFirstRun = !isInitialized;
     const settings = [
       { key: "banners", values: banners.map(({ name }) => name), autoOff: false },
       { key: "autoscripts", values: autoscripts.map(({ name }) => name), autoOff: true },
