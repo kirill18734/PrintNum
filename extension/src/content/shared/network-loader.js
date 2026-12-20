@@ -1,5 +1,4 @@
-// Inject the page-world interceptor through a script element.
-// This avoids the manifest "world": "MAIN" key, which Chrome 109 does not support.
+// Назначение: подключение перехватчика сетевых ответов в контексте страницы.
 (function () {
   const script = document.createElement("script");
   script.src = chrome.runtime.getURL("src/content/shared/network-page.js");

@@ -1,4 +1,4 @@
-// Notifies subscribers when client-side navigation changes the current URL.
+// Назначение: отслеживание клиентской навигации сайта.
 (function () {
   const listeners = [];
   let lastURL = "";

@@ -1,4 +1,4 @@
-// Shared API settings, selectors, UI text, routes, and automation definitions.
+// Назначение: настройки расширения, селекторы страниц и описания сценариев.
 (function () {
   const API_BASE = "http://127.0.0.1:5000";
 
@@ -38,22 +38,16 @@
     package: "/outbound",
     shelf: "/outbound/selection",
     microFFStock: "/reports/micro-ff-stock",
-
-    // API для печати ячеек
-    // Раздел "Приемка"
     resolveEntityApi: "/p-api/inbound/Resolver/GetResolveEntity",
     receivingPutApi: "/api2/address-storage/Movement/put/v2",
     surplusReceive: "/api2/inbound/clearing/surplus-article/receive",
     receiveByScanApi: "/p-api/inbound/ReceiveByScan",
     receiveByScanV2Api: "/p-api/inbound/Receive/ReceiveByScanV2",
-    // Раздел "Выдача"
     outboundArticleApi: "/p-api/inbound/Articles/GetReceivedArticleInfo",
-    // Раздел "Перемещение товаров"
     moveArticleApi:
       "/p-api/wms-selector/MicroFFTransferApi/TransferPackingArticle",
     transferByBarcodeApi:
       "/p-api/wms-selector/MicroFFTransferApi/TransferByBarcodeArticle",
-    // Раздел "Остатки на Ozon Полке"
     microFFStockApi: "/p-api/address-storage/AddressStorageApi/PutEntities",
   };
 
@@ -66,10 +60,7 @@
     group,
     isLoop,
   });
-
-  // QR-Codes
   const qrCodes = [
-    // Группа: Выдача всех отправлений
     cmd(
       "all",
       "74892015376184239061527",
@@ -97,8 +88,6 @@
       "issue_all",
       true,
     ),
-
-    // Группа: Выдача конкретного заказа
     cmd(
       "issue",
       "37821563489167429583100",
@@ -126,8 +115,6 @@
       "issue_order",
       false,
     ),
-
-    // Группа: Оплата заказа
     cmd(
       "pay",
       "70983625147892016354712",
@@ -155,8 +142,6 @@
       "pay_order",
       false,
     ),
-
-    // Группа: Рекомендации
     cmd(
       "rec",
       "920374615208431975286391",
@@ -230,11 +215,6 @@
       "package_radio",
       false,
     ),
-    // =========================
-    // Автоматическая выдача
-    // Общий цикл:
-    // без пакета → M → L → ...
-    // =========================
 
     cmd(
       "auto_all",
@@ -265,7 +245,6 @@
       "package_cycle",
       false,
     ),
-    // Объединённый автоматический сценарий
     cmd(
       "auto_workflow",
       "62849173520618492735160",

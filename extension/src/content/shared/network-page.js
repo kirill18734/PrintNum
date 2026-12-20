@@ -1,5 +1,4 @@
-// Intercepts page network responses in the MAIN world and forwards them
-// to the isolated content-script world without changing the original requests.
+// Назначение: перехват сетевых ответов страницы и передача их расширению.
 (function () {
   const INSTALL_FLAG = "__PRINTNUM_NETWORK_INTERCEPTOR__";
   const MESSAGE_TYPE = "PRINTNUM_NETWORK_RESPONSE";
@@ -28,12 +27,9 @@
         location.origin,
       );
     } catch (error) {
-      // A response that cannot be structured-cloned must not affect the page.
       console.debug("[PrintNum] Не удалось передать сетевой ответ", error);
     }
   }
-
-  // fetch
   const originalFetch = window.fetch;
   if (typeof originalFetch === "function") {
     window.fetch = function (...args) {
@@ -45,7 +41,6 @@
       const url = request && request.url ? request.url : String(request);
 
       return Reflect.apply(originalFetch, this, args).then((response) => {
-        // Forward only successful HTTP responses (2xx).
         if (!response.ok) return response;
 
         try {
@@ -64,15 +59,12 @@
             })
             .catch(() => {});
         } catch {
-          // Reading a response copy is best-effort only.
         }
 
         return response;
       });
     };
   }
-
-  // XMLHttpRequest
   const xhrInfo = new WeakMap();
   const originalOpen = XMLHttpRequest.prototype.open;
   const originalSend = XMLHttpRequest.prototype.send;
@@ -93,8 +85,6 @@
       this.addEventListener("loadend", () => {
         const requestInfo = xhrInfo.get(this);
         if (!requestInfo) return;
-
-        // Ignore redirects, HTTP errors, and network failures.
         if (this.status < 200 || this.status >= 300) return;
 
         let data;

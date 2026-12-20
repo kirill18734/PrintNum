@@ -1,4 +1,4 @@
-/* --- АККОРДЕОНЫ --- */
+/* Назначение: стили аккордеонов, переключателей и элементов управления. */
 summary {
   display: flex;
   align-items: center;
@@ -60,7 +60,6 @@ details[open] > summary::after {
   gap: 6px;
 }
 
-/* --- КНОПКИ-ТОГГЛЫ --- */
 .status-toggle {
   font-family: inherit;
   font-size: 11px;
@@ -94,7 +93,6 @@ details[open] > summary::after {
   background-color: #fee2e2;
 }
 
-/* ГЛОБАЛЬНАЯ КНОПКА (Включить/Выключить всё) */
 .global-toggle-btn {
   display: none;
   width: 100%;
@@ -123,7 +121,6 @@ details[open] > summary::after {
   color: var(--red-text);
 }
 
-/* Специфика секции Возвратов */
 #returns .global-toggle-btn {
   margin-bottom: 6px;
 }
@@ -150,7 +147,6 @@ details[open] > summary::after {
   color: var(--text-muted);
 }
 
-/* --- КНОПКА ПРИНТЕРА В SUMMARY --- */
 .sub-accordion summary {
   position: relative;
   display: flex;
@@ -193,7 +189,6 @@ details[open] > summary::after {
   transform: scale(0.95);
 }
 
-/* --- НИЖНЯЯ ПАНЕЛЬ ССЫЛОК (FOOTER) --- */
 .footer-links {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -232,7 +227,6 @@ details[open] > summary::after {
   transition: transform 0.3s ease;
 }
 
-/* Специфика кнопки Telegram */
 .tg-btn {
   border: 1px solid rgba(59, 130, 246, 0.2);
   background: linear-gradient(
@@ -252,7 +246,6 @@ details[open] > summary::after {
   transform: rotate(12px) scale(1.1);
 }
 
-/* Смена текста внутри кнопки Telegram при наведении */
 .tg-text-container {
   position: relative;
   height: 16px;
@@ -286,7 +279,6 @@ details[open] > summary::after {
   opacity: 1;
 }
 
-/* Специфика кнопки GitHub */
 .gh-btn {
   border: 1px solid var(--border-dark);
   background: linear-gradient(to bottom, #fafafa, #f5f5f5);

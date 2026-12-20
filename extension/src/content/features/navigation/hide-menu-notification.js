@@ -1,4 +1,4 @@
-// скрытие Меню и Уведомлений
+// Назначение: синхронизация пунктов меню и уведомлений с настройками видимости.
 (async function () {
   const { SELECTOR } = window.PrintNum.config;
   const { getLocal: get_local_storage, setLocal: set_local_storage } =
@@ -8,14 +8,10 @@
   const { subscribe: subscribeStorage } = window.PrintNum.storageEvents;
 
   let isRunning = false;
-
-  // Конфиг исключений и дополнительных данных
   const dopData = [
     { name: "Возвраты от покупателя", url: "returns-from-customer" },
     { name: "Возвраты продавцу", url: "returns_to_seller" },
   ];
-
-  // Мапа для специфических URL, которые не совпадают с href ссылки
   const specialUrls = {
     Отправка: "outbound",
   };
@@ -72,8 +68,6 @@
 
       const menuItems = [];
       const notificationItems = [];
-
-      // Оптимизация: Собираем оба массива за ОДИН проход по ссылкам
       rawLinks.forEach((item) => {
         const cleanText = formatText(item.textContent || "");
         const href = item.getAttribute("href") || "";
@@ -83,8 +77,6 @@
       });
 
       const allNotificationItems = [...notificationItems, ...dopData];
-
-      // Синхронизация структуры меню в фоне
       const currentMenuValues = menuItems.map((item) => item.name);
       const currentNotificationValues = allNotificationItems.map(
         (item) => item.name,
@@ -98,8 +90,6 @@
           notificationCache,
         ),
       ]);
-
-      // --- ЛОГИКА 1: Скрытие пунктов меню ---
       menuItems.forEach((item) => {
         const elem = item.element;
         const isHide = offMenu.includes(item.name);
@@ -110,21 +100,15 @@
           elem.style.display = "";
         }
       });
-
-      // --- ЛОГИКА 2: Скрытие контейнера уведомлений ---
       const containerNotification = await waitLoadElement(
         SELECTOR.notification,
       );
       if (containerNotification) {
-        const currentPath = location.pathname; // Используем pathname для защиты от ложных совпадений
+        const currentPath = location.pathname;
 
         const shouldHideNotification = allNotificationItems.some((elem) => {
           if (!offNotification.includes(elem.name)) return false;
-
-          // Проверяем подмену URL через конфиг specialUrls, если совпадений нет — берем elem.url
           const targetURL = specialUrls[elem.name] || elem.url;
-
-          // Безопасная проверка: targetURL должен быть четкой частью пути или равен ему
           return currentPath.includes(targetURL);
         });
 

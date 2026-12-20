@@ -1,4 +1,4 @@
-// Handles double-Enter confirmation on order pages.
+// Назначение: обработка двойного нажатия Enter для подтверждения выдачи.
 (async () => {
   await window.PrintNum.featureSettingsReady;
   const { TEXT, hotkeys } = window.PrintNum.config;

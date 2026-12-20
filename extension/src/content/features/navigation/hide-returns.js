@@ -1,4 +1,4 @@
-// скрытие возвратов
+// Назначение: синхронизация списка возвратов и управление их видимостью.
 (async function () {
   const { SELECTOR, PATH } = window.PrintNum.config;
   const { getLocal: get_local_storage, setLocal: set_local_storage } =
@@ -52,20 +52,14 @@
 
     const items = [];
     const itemsValue = [];
-
-    // Оптимизация: Собираем данные и фильтруем пустые имена за один проход
     container.querySelectorAll(SELECTOR.returnItem).forEach((item) => {
       const name =
         item.querySelector(SELECTOR.returnName)?.textContent?.trim() || "";
-
-      // Игнорируем элементы без имени, чтобы не засорять кэш и настройки
       if (!name) return;
 
       items.push({ element: item, name });
       itemsValue.push(name);
     });
-
-    // Безопасно обновляем хранилище структуры возвратов
     await updateStorageIfNeeded("returns", itemsValue, returns);
 
     return { items, offReturns };
@@ -82,8 +76,6 @@
       if (!data) return;
 
       const { items, offReturns } = data;
-
-      // Применение стилей скрытия
       items.forEach((item) => {
         const { element, name } = item;
         const isHide = offReturns.includes(name);
@@ -95,13 +87,11 @@
         }
       });
     } catch (err) {
-      console.error(`Autoscript Returns Error: ${err}`); // Актуальный маркер лога
+      console.error(`Autoscript Returns Error: ${err}`);
     } finally {
       isRunning = false;
     }
   }
-
-  // Подписка на изменения структуры/навигации
   subscribe(runScript);
 
   function handleStorageChange(changes) {
@@ -109,7 +99,5 @@
       runScript();
     }
   }
-
-  // Подписываемся на изменения в хранилище
   subscribeStorage(handleStorageChange);
 })();

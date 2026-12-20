@@ -1,4 +1,4 @@
-// Initializes feature settings only when their schema version changes.
+// Назначение: инициализация и обновление настроек функций расширения.
 window.PrintNum.featureSettingsReady = (async () => {
   const SETTINGS_VERSION = 2;
   const { banners, autoscripts, hotkeys, qrCodes } = window.PrintNum.config;

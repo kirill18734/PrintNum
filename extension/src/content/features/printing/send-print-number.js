@@ -1,4 +1,4 @@
-// отправка ячеек на локальный сервер
+// Назначение: обработка ответов Ozon и отправка номеров ячеек на печать.
 (function () {
   const { PATH } = window.PrintNum.config;
   const { subscribe } = window.PrintNum.network;
@@ -9,8 +9,8 @@
   const RESPONSE_HANDLERS = {
     [PATH.resolveEntityApi]: handleResolveEntityResponse,
     [PATH.surplusReceive]: handleSurplusReceiveResponse,
-    [PATH.receivingPutApi]: handleMovementResponse, // раздел "Приемка"
-    [PATH.outboundArticleApi]: handleInboundResponse, // раздел "Выдача"
+    [PATH.receivingPutApi]: handleMovementResponse,
+    [PATH.outboundArticleApi]: handleInboundResponse,
     [PATH.receiveByScanApi]: handleReceiveByScanResponse,
     [PATH.receiveByScanV2Api]: handleReceiveByScanResponse,
   };
@@ -34,15 +34,11 @@
       );
     }
   }
-
-  // Сохранение последнего отсканированного товара
   function saveLatestArticle(id, barcode) {
     if (id != null && id !== "" && barcode) {
       latestData = { id: String(id), barcode: String(barcode) };
     }
   }
-
-  // Единая логика формирования штрихкода
   function resolveBarcode(articleId, rawBarcode) {
     if (articleId == null || articleId === "") return undefined;
 
@@ -51,20 +47,14 @@
 
     return barcodeStr.length > 17 ? idStr : barcodeStr || idStr;
   }
-
-  // Раздел "Приемка": идентификатор и ШК из GetResolveEntity
   function handleResolveEntityResponse(data) {
     const { id, barcode } = data?.article ?? {};
     saveLatestArticle(id, barcode);
   }
-
-  // Раздел "Приемка" (излишки/засылка): идентификатор и ШК из surplus-article/receive
   function handleSurplusReceiveResponse(data) {
     const { articleId, articleBarcode } = data ?? {};
     saveLatestArticle(articleId, articleBarcode);
   }
-
-  // Раздел "Приемка": адреса из Movement/put/v2
   function handleMovementResponse(data) {
     const positions = data?.articlePositions;
     if (!Array.isArray(positions)) return;
@@ -81,8 +71,6 @@
       sendPrintData(barcode ? { text: address, barcode } : { text: address });
     }
   }
-
-  // Раздел "Выдача"
   function handleInboundResponse(data) {
     const address = data?.addressStoragePosition?.address;
     if (!address) return;
@@ -91,8 +79,6 @@
     sendPrintData(barcode ? { text: address, barcode } : { text: address });
     confirmPlacement();
   }
-
-  // Обработка ReceiveByScan
   function handleReceiveByScanResponse(data) {
     const articles = data?.article?.articles;
     if (!Array.isArray(articles)) return;

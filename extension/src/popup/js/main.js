@@ -1,12 +1,11 @@
-// Shared HTTP helpers for requests to the local service.
+// Назначение: управление аккордеонами и переключателями функций в окне расширения.
 (function () {
   window.PrintNum = window.PrintNum || {};
 
   window.PrintNum.accordionManager = {
     init() {
-      // Обработка кнопки просмотра PDF (с защитой от открытия аккордеона)
       document.getElementById("print-pdf")?.addEventListener("click", (e) => {
-        e.stopPropagation(); // Предотвращает раскрытие/закрытие аккордеона при клике на принтер
+        e.stopPropagation();
         e.preventDefault();
         window.PrintNum.utils.openLink("/assets/qrCodes.pdf");
       });
@@ -25,8 +24,6 @@
 
           const globalToggleBtn = accordion.querySelector(".global-toggle-btn");
           const buttonsListContainer = accordion.querySelector(".buttons-list");
-
-          // Очищаем списки и счетчики
           buttonsListContainer.innerHTML = "";
           accordion
             .querySelectorAll(".returns-count-badge, .returns-status-count")
@@ -110,8 +107,6 @@
                     });
                   });
                 }
-
-                // Отрисовка обычных кнопок-тогглов
                 uniqueItems.forEach((itemText) => {
                   const button = document.createElement("button");
                   const isOff = offList.includes(itemText);
@@ -126,12 +121,10 @@
                       let currentOffList = freshResult[offStorageKey] || [];
 
                       if (isOff) {
-                        // Включаем элемент (удаляем из off-списка)
                         currentOffList = currentOffList.filter(
                           (item) => item !== itemText,
                         );
                       } else {
-                        // Выключаем элемент (добавляем в off-список)
                         if (!currentOffList.includes(itemText))
                           currentOffList.push(itemText);
                       }
@@ -154,18 +147,12 @@
       });
     },
   };
-
-  // Главная точка входа. Запускается при полной сборке DOM дерева
   document.addEventListener("DOMContentLoaded", () => {
     window.PrintNum.statusManager.init();
     window.PrintNum.accordionManager.init();
-
-    // Обработчик для кнопки Telegram
     document.getElementById("btn-telegram")?.addEventListener("click", () => {
       window.PrintNum.utils.openLink("https://t.me/printnum");
     });
-
-    // Обработчик для кнопки GitHub (Документация)
     document.getElementById("btn-github")?.addEventListener("click", () => {
       window.PrintNum.utils.openLink(
         "https://github.com/kirill18734/PrintNum/tree/main/extension",

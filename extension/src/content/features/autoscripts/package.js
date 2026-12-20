@@ -1,4 +1,4 @@
-// автоскрипт Упаковки Ozon нет в наличии
+// Назначение: автоматический выбор причины отсутствия упаковки Ozon.
 (async function () {
   const { autoscripts } = window.PrintNum.config;
   const { getLocal: get_local_storage } = window.PrintNum.storage;
@@ -13,7 +13,7 @@
     if (isRunning) return;
     isRunning = true;
 
-    let clicked = false; // Флаг, фиксирующий факт клика в этой итерации
+    let clicked = false;
 
     try {
       const offAutoscripts = (await get_local_storage("offAutoscripts")) || [];
@@ -40,15 +40,13 @@
 
       if (radio && !radio.checked) {
         radio.click();
-        clicked = true; // Запоминаем, что кликнули
+        clicked = true;
         return;
       }
     } catch (err) {
-      console.error(err); // Исправлен маркер лога
+      console.error(err);
     } finally {
       if (clicked) {
-        // Если был клик, даем интерфейсу 300 мс на обновление,
-        // чтобы MutationObserver не вызвал скрипт повторно вхолостую
         setTimeout(() => {
           isRunning = false;
         }, 300);
@@ -66,7 +64,6 @@
   }
 
   function toggleState() {
-    // Безопасное пересоздание наблюдателя
     resetState();
 
     if (!location.pathname.includes(autoscriptPackage.path)) {
@@ -78,8 +75,6 @@
       childList: true,
       subtree: true,
     });
-
-    // Делаем первичный запуск при переходе на страницу, не дожидаясь мутаций
     runScript();
   }
 
