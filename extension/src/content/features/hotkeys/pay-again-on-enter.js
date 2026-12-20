@@ -1,4 +1,4 @@
-// Handles double-Enter payment retry on order pages.
+// Назначение: обработка двойного нажатия Enter для повторной оплаты.
 (async () => {
   await window.PrintNum.featureSettingsReady;
   const { TEXT, hotkeys } = window.PrintNum.config;

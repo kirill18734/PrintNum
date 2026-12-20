@@ -1,17 +1,14 @@
-// Finds DOM elements by selector and text, optionally waiting for their appearance.
+// Назначение: поиск DOM-элементов и ожидание их появления на странице.
 (function () {
   const { TEXT, SELECTOR } = window.PrintNum.config;
 
   function searchText(selector, container, textValue, name, isInclude, isLoop) {
-    // 1. Стандартный поиск по селектору и тексту
     const elements = Array.from(container.querySelectorAll(selector));
     let element = elements.find((e) =>
       isInclude
         ? e.textContent?.trim().includes(textValue)
         : e.textContent?.trim() === textValue,
     );
-
-    // Если стандартный элемент найден, сразу возвращаем его
     if (element) return element;
 
     return null;

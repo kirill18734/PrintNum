@@ -1,4 +1,4 @@
-// Shares one keyboard listener between scanner input and registered key handlers.
+// Назначение: единая обработка клавиатуры и ввода сканера штрихкодов.
 (function () {
   const scannerListeners = [];
   const keyListeners = [];

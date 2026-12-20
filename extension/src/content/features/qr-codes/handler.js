@@ -1,3 +1,4 @@
+// Назначение: выполнение сценариев расширения по отсканированным QR-кодам.
 // обработчики qr-кодов
 (async function () {
   const { SELECTOR, PATH, TEXT, qrCodes } = window.PrintNum.config;

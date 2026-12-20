@@ -1,3 +1,4 @@
+// Назначение: управление аккордеонами и переключателями функций в окне расширения.
 // Shared HTTP helpers for requests to the local service.
 (function () {
   window.PrintNum = window.PrintNum || {};

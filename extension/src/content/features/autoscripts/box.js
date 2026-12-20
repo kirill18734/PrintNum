@@ -1,4 +1,4 @@
-// автоскрипт Перенести таринки в перевозку
+// Назначение: автоматический выбор ячеек КТЯ и перенос их в перевозку.
 (async function () {
   const { SELECTOR, TEXT, autoscripts } = window.PrintNum.config;
   const { getLocal: get_local_storage } = window.PrintNum.storage;
@@ -25,20 +25,11 @@
       const container = await waitLoadElement(SELECTOR.returns);
       if (!container || !container.textContent.startsWith("Проверьте раздел"))
         return null;
-
-      // Ждем появления хотя бы одного элемента списка, чтобы гарантировать загрузку данных
       const firstItem = await waitLoadElement(SELECTOR.returnItem);
       if (!firstItem) return null;
-
-      // Теперь, когда элементы точно на странице, собираем их и кликаем
       container.querySelectorAll(SELECTOR.returnItem).forEach((item) => {
-        // 1. Проверяем, содержит ли элемент текст "КТЯ"
         if (!item?.textContent?.includes("КТЯ")) return;
-
-        // 2. Ищем чекбокс внутри этого элемента
         const checkbox = item.querySelector(SELECTOR.boxes);
-
-        // 3. Если чекбокс есть и он не отмечен — кликаем
         if (checkbox && !checkbox.checked) {
           checkbox.click();
         }
@@ -54,8 +45,6 @@
       isRunning = false;
     }
   }
-
-  // Подписка на изменения структуры/навигации (только смена URL)
   subscribe(runScript);
 
   function handleStorageChange(changes) {
@@ -63,7 +52,5 @@
       runScript();
     }
   }
-
-  // Подписываемся на изменения в хранилище
   subscribeStorage(handleStorageChange);
 })();

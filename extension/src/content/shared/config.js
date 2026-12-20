@@ -1,3 +1,4 @@
+// Назначение: настройки расширения, селекторы страниц и описания сценариев.
 // Shared API settings, selectors, UI text, routes, and automation definitions.
 (function () {
   const API_BASE = "http://127.0.0.1:5000";

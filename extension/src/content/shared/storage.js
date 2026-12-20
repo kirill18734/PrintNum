@@ -1,3 +1,4 @@
+// Назначение: работа с локальным хранилищем расширения и кэширование значений.
 // Provides cached asynchronous helpers for reading and writing extension local storage.
 (function () {
   // Локальный кэш для хранения уже загруженных данных

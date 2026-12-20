@@ -1,3 +1,4 @@
+// Назначение: проверка состояния сервиса печати и получение ссылки на установщик.
 // Shared HTTP helpers for requests to the local service.
 (function () {
   window.PrintNum = window.PrintNum || {};
