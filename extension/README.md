@@ -325,5 +325,4 @@ Content scripts запускаются на страницах `https://turbo-pv
 [(Вернуться к началу)](#-printnum-extension)
 
 - **Telegram:** [@printnum](https://t.me/printnum) — поддержка, вопросы и предложения.
-- **Исходный код:** [GitHub — PrintNum/extension](https://github.com/kirill18734/PrintNum/tree/new-extension/extension).
 - **Официальная версия:** [PrintNum в Chrome Web Store](https://chromewebstore.google.com/detail/printnum-%D0%BF%D0%B5%D1%87%D0%B0%D1%82%D1%8C-%D1%8F%D1%87%D0%B5%D0%B5%D0%BA-ozo/pebpcdibpeodhdkbeniijidffpfpiagn).
