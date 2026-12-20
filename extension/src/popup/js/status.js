@@ -1,4 +1,4 @@
-// Shared HTTP helpers for requests to the local service.
+// Checks the local print service and manages the popup's status and download UI.
 (function () {
   window.PrintNum = window.PrintNum || {};
 

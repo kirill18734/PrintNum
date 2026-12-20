@@ -1,4 +1,4 @@
-// Shared HTTP helpers for requests to the local service.
+// Builds the popup settings accordions and wires feature toggles and navigation links.
 (function () {
   window.PrintNum = window.PrintNum || {};
 

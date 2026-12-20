@@ -1,3 +1,4 @@
+// Automatically confirms order placement when the matching autoscript is enabled.
 (async function () {
   const { autoscripts, TEXT } = window.PrintNum.config;
   const { getLocal: get_local_storage } = window.PrintNum.storage;

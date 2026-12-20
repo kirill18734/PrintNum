@@ -1,4 +1,4 @@
-// Shared HTTP helpers for requests to the local service.
+// Provides shared popup helpers for opening links and deriving storage setting keys.
 (function () {
   window.PrintNum = window.PrintNum || {};
 
