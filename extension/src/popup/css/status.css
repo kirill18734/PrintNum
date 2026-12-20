@@ -1,4 +1,5 @@
 /* Назначение: стили карточки состояния сервиса печати. */
+/* --- СТАТУС ПЕЧАТИ --- */
 .status-card {
   display: flex;
   align-items: center;
@@ -22,6 +23,7 @@
   border-color: var(--red-border);
 }
 
+/* Индикатор и анимация */
 .indicator {
   width: 8px;
   height: 8px;
@@ -53,6 +55,7 @@
   }
 }
 
+/* Блок описания и ссылка */
 .status-info {
   display: flex;
   flex-direction: column;

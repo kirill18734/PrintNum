@@ -1,4 +1,5 @@
 // Назначение: проверка состояния сервиса печати и получение ссылки на установщик.
+// Shared HTTP helpers for requests to the local service.
 (function () {
   window.PrintNum = window.PrintNum || {};
 
@@ -6,6 +7,8 @@
     downloadUrl: null,
     isDownloadClicked: false,
     downloadUrlError: false,
+
+    // Обновление состояния HTML-карточки статуса
     updateStatus(isActive) {
       const card = document.getElementById("statusCard");
       const title = document.getElementById("statusTitle");
@@ -20,6 +23,8 @@
         card.className = "status-card inactive";
       }
     },
+
+    // Проверка запущенного приложения на компьютере пользователя
     async checkPrintService() {
       try {
         const response = await fetch("http://127.0.0.1:5000");
@@ -28,6 +33,8 @@
         this.updateStatus(false);
       }
     },
+
+    // Подгрузка манифеста последней версии с сервера
     async loadDownloadUrl() {
       try {
         const response = await fetch(
@@ -62,6 +69,8 @@
       }
       this.isDownloadClicked = false;
     },
+
+    // Навешивание событий на кнопку скачивания
     init() {
       this.checkPrintService();
       this.loadDownloadUrl();

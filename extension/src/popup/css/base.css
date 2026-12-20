@@ -1,4 +1,5 @@
 /* Назначение: глобальные стили окна расширения и общие переменные оформления. */
+/* Глобальные настройки и переменные */
 :root {
   --bg: #ffffff;
   --text-main: #111827;
@@ -7,7 +8,7 @@
   --border-dark: #e5e7eb;
   --primary: #3b82f6;
 
-  
+  /* Цвета статусов */
   --green-bg: #f0fdf4;
   --green-text: #16a34a;
   --green-border: #bbf7d0;
@@ -30,6 +31,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Секции настроек */
 .visibility-settings {
   display: flex;
   flex-direction: column;
@@ -45,6 +47,8 @@ body {
   color: var(--text-muted);
 }
 
+
+/* Гарантируем скрытие элементов с hidden даже при заданном display в стилях. */
 [hidden] {
   display: none !important;
 }

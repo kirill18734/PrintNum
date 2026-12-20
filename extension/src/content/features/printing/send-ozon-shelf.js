@@ -1,12 +1,13 @@
 // Назначение: обработка ответов Ozon и отправка данных ячеек на печать.
+// отправка ячеек на локальный сервер
 (function () {
   const { PATH } = window.PrintNum.config;
   const { subscribe } = window.PrintNum.network;
 
   const RESPONSE_HANDLERS = {
-    [PATH.moveArticleApi]: printTransferLabels,
-    [PATH.transferByBarcodeApi]: printTransferByBarcodeLabels,
-    [PATH.microFFStockApi]: printShelfStockLabels,
+    [PATH.moveArticleApi]: printTransferLabels, // раздел "Перемещение товаров"
+    [PATH.transferByBarcodeApi]: printTransferByBarcodeLabels, // повторное размещение по штрихкоду
+    [PATH.microFFStockApi]: printShelfStockLabels, // Раздел "Остатки на Ozon Полке"
   };
 
   async function sendPrintData(printData) {
@@ -28,6 +29,8 @@
       );
     }
   }
+
+  // Единая логика формирования штрихкода
   function resolveBarcode(rawBarcode, id) {
     const barcodeStr = rawBarcode != null ? String(rawBarcode) : "";
     const idStr = id != null ? String(id) : "";
@@ -48,15 +51,22 @@
 
     sendPrintData(printData);
   }
+
+  // раздел "Перемещение товаров": TransferPackingArticle
   function printTransferLabels(data) {
     const { success: { cell } = {}, barcode, id } = data ?? {};
     sendTransferLabel(cell, barcode, id);
   }
+
+  // Размещение по штрихкоду: TransferByBarcodeArticle
+  // Поддерживаются оба формата ответа Ozon: error.cell (старый) и transferSuccess.cell (новый).
   function printTransferByBarcodeLabels(data) {
     const { transferSuccess, error, barcode, id } = data ?? {};
     const cell = transferSuccess?.cell ?? error?.cell;
     sendTransferLabel(cell, barcode, id);
   }
+
+  // Раздел "Остатки на Ozon Полке"
   function printShelfStockLabels(data) {
     const positions = data?.positions;
     if (!Array.isArray(positions)) return;

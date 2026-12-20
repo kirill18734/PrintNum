@@ -1,6 +1,6 @@
 <!-- Назначение: разметка всплывающего окна с настройками и статусом печати. -->
 <!doctype html>
-
+<!-- Popup interface for service status and extension feature settings. -->
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
@@ -11,7 +11,7 @@
     <title>PrintNum</title>
   </head>
   <body>
-    
+    <!-- БЛОК СТАТУСА ПЕЧАТИ -->
     <div id="statusCard" class="status-card inactive">
       <div class="indicator"></div>
       <div class="status-info">
@@ -25,15 +25,15 @@
       </div>
     </div>
 
-    
+    <!-- ОСНОВНОЙ АККОРДЕОН -->
     <details class="main-accordion">
       <summary>Дополнительные возможности</summary>
       <div class="accordion-content">
-        
+        <!-- 1. QR-коды -->
         <details class="sub-accordion" id="qrCodes">
           <summary>
             <span>Обработчики QR-кодов</span>
-            
+            <!-- Кнопка принтера с SVG-иконкой внутри summary -->
             <button
               id="print-pdf"
               class="icon-print-btn"
@@ -63,7 +63,7 @@
           </div>
         </details>
 
-        
+        <!-- 2. Автоскрипты -->
         <details class="sub-accordion" id="autoscripts">
           <summary>Автоскрипты</summary>
           <div class="sub-content">
@@ -80,11 +80,11 @@
           </div>
         </details>
 
-        
+        <!-- БЛОК: Настройка видимости -->
         <div class="visibility-settings">
           <h3 class="settings-title">Настройка видимости</h3>
 
-          
+          <!-- 3. Меню -->
           <details class="sub-accordion" id="menu">
             <summary>Меню</summary>
             <div class="sub-content">
@@ -93,7 +93,7 @@
             </div>
           </details>
 
-          
+          <!-- 4. Уведомления -->
           <details class="sub-accordion" id="notification">
             <summary>Уведомления</summary>
             <div class="sub-content">
@@ -102,7 +102,7 @@
             </div>
           </details>
 
-          
+          <!-- 5. Возвраты -->
           <details class="sub-accordion" id="returns">
             <summary>Возвраты</summary>
             <div class="sub-content">
@@ -111,7 +111,7 @@
             </div>
           </details>
 
-          
+          <!-- 6. Баннеры -->
           <details class="sub-accordion" id="banners">
             <summary>Баннеры</summary>
             <div class="sub-content">
@@ -123,9 +123,9 @@
       </div>
     </details>
 
-    
+    <!-- БЛОК ССЫЛОК И ПОДДЕРЖКИ -->
     <div class="footer-links">
-      
+      <!-- Кнопка Telegram -->
       <button
         id="btn-telegram"
         class="footer-btn tg-btn group"
@@ -150,7 +150,7 @@
         </div>
       </button>
 
-      
+      <!-- Кнопка GitHub -->
       <button
         id="btn-github"
         class="footer-btn gh-btn"

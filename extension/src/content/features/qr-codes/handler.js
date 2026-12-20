@@ -1,4 +1,5 @@
 // Назначение: выполнение сценариев расширения по отсканированным QR-кодам.
+// обработчики qr-кодов
 (async function () {
   const { SELECTOR, PATH, TEXT, qrCodes } = window.PrintNum.config;
   const { getLocal: get_local_storage, setLocal: set_local_storage } =
@@ -11,16 +12,46 @@
   const packageCycle = [null, SELECTOR.packageM, SELECTOR.packageL];
 
   const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  // ============================================================
+  // Получить следующий тип пакета
+  // ============================================================
+
+  // ============================================================
+  // Получить следующий тип пакета с синхронизацией через Local Storage
+  // ============================================================
   async function getNextPackage() {
+    // ============================================================
+    // ОБЩИЙ СЧЁТЧИК ПАКЕТОВ
+    //
+    // 0 → без пакета
+    // 1 → M
+    // 2 → L
+    // затем снова 0
+    // ============================================================
+
+    // Достаем актуальный индекс из хранилища (если его там нет, по дефолту 0)
     let packageCycleIndex = (await get_local_storage("packageCycleIndex")) || 0;
+
+    // Приводим к числу на всякий случай
     packageCycleIndex = Number(packageCycleIndex);
 
     const packageSelector = packageCycle[packageCycleIndex];
+
+    // Вычисляем следующий индекс
     const nextIndex = (packageCycleIndex + 1) % packageCycle.length;
+
+    // Сохраняем новый индекс в хранилище для всех вкладок
     await set_local_storage("packageCycleIndex", nextIndex);
 
     return packageSelector;
   }
+
+  // ============================================================
+  // Клик по элементу
+  // ============================================================
+
+  // Одновременное ожидание нескольких вариантов кнопки
   async function findFirstButton(candidates, timeout = 1000) {
     try {
       return await Promise.any(
@@ -74,6 +105,8 @@
     btn.click();
     return true;
   }
+
+  // Вспомогательная функция для безопасного включения чекбокса
   async function selectInputOnly(selector, textValue, type, timeout = 500) {
     const label = await waitLoadElement(
       selector,
@@ -99,6 +132,10 @@
     return true;
   }
 
+  // ============================================================
+  // Выполнение действий
+  // ============================================================
+
   async function executeActions(actions, commandName, isLoop) {
     for (const action of actions) {
       const isPackageSelector = [SELECTOR.packageL, SELECTOR.packageM].includes(
@@ -118,6 +155,10 @@
 
     return true;
   }
+
+  // ============================================================
+  // Получить действия текущей итерации
+  // ============================================================
 
   async function getActionsForIteration(command) {
     let actions = [...(command.actions || [])];
@@ -142,7 +183,12 @@
 
     return actions;
   }
+
+  // ============================================================
+  // Основная логика
+  // ============================================================
   async function runScript(command) {
+    // Защита от параллельного запуска
     if (isRunning) return;
 
     isRunning = true;
@@ -153,6 +199,10 @@
       if (offQrCodes.includes(command.name)) {
         return;
       }
+
+      // ========================================================
+      // Рекомендации
+      // ========================================================
       if (
         command.group === "recommendation" ||
         command.group === "package_radio"
@@ -163,6 +213,10 @@
         await selectInputOnly("label", command.name, inputType, timeout);
         return;
       }
+
+      // ========================================================
+      // Единый цикл для всех команд
+      // ========================================================
       const isLoop = command.isLoop && location.pathname === PATH.all;
 
       let maxLoops = 50;
@@ -171,9 +225,13 @@
         const actions = await getActionsForIteration(command);
 
         const success = await executeActions(actions, command.name, isLoop);
+
+        // Если действие не выполнилось — прекращаем цикл
         if (!success) {
           break;
         }
+
+        // Для циклических команд ждём секунду
         if (isLoop) {
           await delay(1000);
           maxLoops--;
@@ -202,6 +260,10 @@
 
     runScript(command);
   }
+
+  // ============================================================
+  // Слушаем сканирование QR
+  // ============================================================
 
   listening(toggleState);
 })();
