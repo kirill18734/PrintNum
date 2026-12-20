@@ -102,6 +102,20 @@
 
     if (!btn) return null;
 
+    const shouldFindPayAgain =
+      !isLoop &&
+      location.pathname.startsWith(PATH.order) &&
+      [TEXT.issue, TEXT.pay].includes(textValue);
+
+    if (shouldFindPayAgain) {
+      // Не блокируем основной сценарий ожиданием кнопки повтора оплаты.
+      waitLoadElement("button", TEXT.payAgain, "", document, 300)
+        .then((payAgainBtn) => {
+          if (payAgainBtn) payAgainBtn.click();
+        })
+        .catch(() => {});
+    }
+
     btn.click();
     return true;
   }
@@ -186,7 +200,7 @@
 
   // ============================================================
   // Основная логика
-  // ============================================================
+  // ===========================================================
   async function runScript(command) {
     // Защита от параллельного запуска
     if (isRunning) return;
