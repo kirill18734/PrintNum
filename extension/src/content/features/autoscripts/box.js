@@ -28,7 +28,6 @@
       const firstItem = await waitLoadElement(SELECTOR.returnItem);
       if (!firstItem) return null;
       container.querySelectorAll(SELECTOR.returnItem).forEach((item) => {
-        if (!item?.textContent?.includes("КТЯ")) return;
         const checkbox = item.querySelector(SELECTOR.boxes);
         if (checkbox && !checkbox.checked) {
           checkbox.click();
