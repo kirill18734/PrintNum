@@ -1,19 +1,21 @@
-// Назначение: единая работа popup с chrome.storage.local и синхронизация кэша.
+// Назначение: кэшированная работа popup с chrome.storage.local и синхронизация изменений.
 (function () {
   const cache = new Map();
   const listeners = new Set();
 
+  // Синхронизируем кэш с изменениями, сделанными popup, content или другими частями расширения.
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "local") return;
 
-    Object.entries(changes).forEach(([key, change]) => {
-      if (change.newValue === undefined) cache.delete(key);
-      else cache.set(key, change.newValue);
+    Object.entries(changes).forEach(([key, { newValue }]) => {
+      if (newValue === undefined) cache.delete(key);
+      else cache.set(key, newValue);
     });
 
     listeners.forEach((listener) => listener(changes));
   });
 
+  // Возвращает объект по запрошенным ключам; из хранилища читает только отсутствующие в кэше значения.
   function get(keys) {
     const requested = Array.isArray(keys) ? keys : [keys];
     const missing = requested.filter((key) => !cache.has(key));
@@ -41,6 +43,7 @@
     });
   }
 
+  // Сначала обновляет кэш, затем сохраняет значение; Promise позволяет дождаться записи.
   function set(key, value) {
     cache.set(key, value);
     return new Promise((resolve, reject) => {
@@ -54,6 +57,7 @@
     });
   }
 
+  // Подписывает модуль на внешние изменения storage и возвращает функцию отписки.
   function subscribe(listener) {
     listeners.add(listener);
     return () => listeners.delete(listener);
