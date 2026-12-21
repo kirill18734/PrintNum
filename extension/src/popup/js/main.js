@@ -28,6 +28,7 @@
           loading: false,
           saveQueue: Promise.resolve(),
           pendingSnapshots: new Set(),
+          externalChangesDuringLoad: new Set(),
           buttons: new Map(),
           globalButton: accordion.querySelector(".global-toggle-btn"),
           buttonsContainer: accordion.querySelector(".buttons-list"),
@@ -37,6 +38,9 @@
 
         accordion.addEventListener("toggle", () => {
           if (accordion.open) this.loadAccordion(state);
+        });
+        state.globalButton?.addEventListener("click", () => {
+          this.toggleAll(state);
         });
 
         // Поддерживаем интерфейс сразу, если аккордеон открыт изначально.
@@ -53,6 +57,9 @@
             const offChange = changes[state.offStorageKey];
 
             if (itemsChange) {
+              if (state.loading) {
+                state.externalChangesDuringLoad.add(state.storageKey);
+              }
               const nextItems = this.normalizeList(itemsChange.newValue);
               if (!this.sameList(state.items, nextItems)) {
                 state.items = nextItems;
@@ -61,6 +68,9 @@
             }
 
             if (offChange) {
+              if (state.loading) {
+                state.externalChangesDuringLoad.add(state.offStorageKey);
+              }
               const nextOffItems = this.normalizeList(offChange.newValue);
               const snapshot = JSON.stringify(nextOffItems);
 
@@ -94,8 +104,13 @@
         [state.storageKey, state.offStorageKey],
         (result) => {
           state.loading = false;
-          state.items = this.normalizeList(result[state.storageKey]);
-          state.offItems = this.normalizeList(result[state.offStorageKey]);
+          if (!state.externalChangesDuringLoad.has(state.storageKey)) {
+            state.items = this.normalizeList(result[state.storageKey]);
+          }
+          if (!state.externalChangesDuringLoad.has(state.offStorageKey)) {
+            state.offItems = this.normalizeList(result[state.offStorageKey]);
+          }
+          state.externalChangesDuringLoad.clear();
           state.loaded = true;
           this.renderItems(state);
         },
