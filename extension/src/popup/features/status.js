@@ -35,6 +35,7 @@
     downloadClicked = false;
   }
 
+  // Получает актуальную ссылку; если пользователь уже нажал кнопку, открывает её сразу после ответа.
   async function loadDownloadUrl() {
     try {
       const response = await fetch("https://printnum.s3.cloud.ru/latest.json");
