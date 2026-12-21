@@ -2,9 +2,6 @@
 (function () {
   const { storage, utils } = window.PrintNum.popup;
   const states = new Map();
-  const loading = new Set();
-  const loadChanges = new Map();
-  const saveQueues = new Map();
 
   function normalize(value) {
     return Array.isArray(value) ? [...value] : [];
@@ -14,29 +11,22 @@
     return JSON.stringify(first) === JSON.stringify(second);
   }
 
-  function getAccordion(id) {
-    return document.getElementById(id);
-  }
+  function updateCounters(state, disabledCount) {
+    if (state.id !== "returns" || !state.globalButton) return;
 
-  function updateCounters(state, id, disabledCount) {
-    if (id !== "returns") return;
-
-    const globalButton = getAccordion(id)?.querySelector(".global-toggle-btn");
-    if (!globalButton) return;
-
-    const container = globalButton.parentNode;
+    const container = state.globalButton.parentNode;
     let total = container.querySelector(".returns-count-badge");
     let status = container.querySelector(".returns-status-count");
 
     if (!total) {
       total = document.createElement("span");
       total.className = "returns-count-badge";
-      container.insertBefore(total, globalButton);
+      container.insertBefore(total, state.globalButton);
     }
     if (!status) {
       status = document.createElement("span");
       status.className = "returns-status-count";
-      container.insertBefore(status, globalButton);
+      container.insertBefore(status, state.globalButton);
     }
 
     total.textContent = `Всего в списке: ${state.items.length}`;
@@ -44,7 +34,7 @@
       `Включено: ${state.items.length - disabledCount} · Выключено: ${disabledCount}`;
   }
 
-  function updateUI(state, id, changedItem) {
+  function updateUI(state, changedItem) {
     if (changedItem !== undefined) {
       const button = state.buttons.get(changedItem);
       if (button) {
@@ -60,69 +50,62 @@
       });
     }
 
-    const countItems = id === "returns" ? state.items : [...new Set(state.items)];
+    const countItems = state.id === "returns" ? state.items : [...new Set(state.items)];
     const disabledCount = countItems.filter((item) => state.offItems.includes(item)).length;
     const shouldEnableAll =
       countItems.length > 0 && disabledCount >= countItems.length / 2;
-    const globalButton = getAccordion(id)?.querySelector(".global-toggle-btn");
 
-    if (globalButton) {
-      globalButton.classList.toggle("enable-mode", shouldEnableAll);
-      globalButton.classList.toggle("disable-mode", !shouldEnableAll);
-      globalButton.textContent = shouldEnableAll
+    if (state.globalButton) {
+      state.globalButton.classList.toggle("enable-mode", shouldEnableAll);
+      state.globalButton.classList.toggle("disable-mode", !shouldEnableAll);
+      state.globalButton.textContent = shouldEnableAll
         ? "⚡ Включить все"
         : "🛑 Отключить все";
-      globalButton.disabled = state.items.length === 0;
+      state.globalButton.disabled = state.items.length === 0;
     }
 
-    updateCounters(state, id, disabledCount);
+    updateCounters(state, disabledCount);
   }
 
-  function render(state, id) {
-    const container = getAccordion(id)?.querySelector(".buttons-list");
-    if (!container) return;
-
+  function render(state) {
     state.buttons.clear();
-    container.replaceChildren();
+    state.container.replaceChildren();
 
     [...new Set(state.items)].forEach((item) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "status-toggle";
       button.textContent = item;
-      button.addEventListener("click", () => toggleItem(state, id, item));
+      button.addEventListener("click", () => toggleItem(state, item));
       state.buttons.set(item, button);
-      container.appendChild(button);
+      state.container.appendChild(button);
     });
 
-    updateUI(state, id);
+    updateUI(state);
   }
 
-  function save(state, id) {
+  function save(state) {
     const snapshot = [...state.offItems];
-    const offKey = utils.getOffStorageKey(id);
-    const queue = (saveQueues.get(id) || Promise.resolve())
+    state.saveQueue = state.saveQueue
       .catch(() => {})
-      .then(() => storage.set(offKey, snapshot))
+      .then(() => storage.set(state.offKey, snapshot))
       .catch((error) => console.error("Не удалось сохранить настройки:", error));
-
-    saveQueues.set(id, queue);
   }
 
-  function toggleItem(state, id, item) {
+  function toggleItem(state, item) {
     state.offItems = state.offItems.includes(item)
       ? state.offItems.filter((value) => value !== item)
       : [...state.offItems, item];
 
-    updateUI(state, id, item);
-    save(state, id);
+    updateUI(state, item);
+    save(state);
   }
 
-  function toggleAll(state, id) {
+  function toggleAll(state) {
     const items = [...new Set(state.items)];
     if (!items.length) return;
 
-    const countItems = id === "returns" ? state.items : items;
+    const countItems = state.id === "returns" ? state.items : items;
     const disabledCount = countItems.filter((item) => state.offItems.includes(item)).length;
 
     if (disabledCount >= countItems.length / 2) {
@@ -131,83 +114,82 @@
       state.offItems = [...new Set([...state.offItems, ...items])];
     }
 
-    updateUI(state, id);
-    save(state, id);
+    updateUI(state);
+    save(state);
   }
 
-  async function load(state, id) {
-    if (loading.has(id) || state.loaded) return;
-
-    loading.add(id);
-    loadChanges.set(id, new Set());
-    const offKey = utils.getOffStorageKey(id);
+  async function load(state) {
+    if (state.loading || state.loaded) return;
+    state.loading = true;
+    state.changedDuringLoad.clear();
 
     try {
-      const values = await storage.get([id, offKey]);
-      const changed = loadChanges.get(id);
-
-      if (!changed.has(id)) state.items = normalize(values[id]);
-      if (!changed.has(offKey)) state.offItems = normalize(values[offKey]);
-
+      const values = await storage.get([state.id, state.offKey]);
+      if (!state.changedDuringLoad.has(state.id)) {
+        state.items = normalize(values[state.id]);
+      }
+      if (!state.changedDuringLoad.has(state.offKey)) {
+        state.offItems = normalize(values[state.offKey]);
+      }
       state.loaded = true;
-      render(state, id);
+      render(state);
     } catch (error) {
-      console.error(`Не удалось загрузить аккордеон ${id}:`, error);
+      console.error(`Не удалось загрузить аккордеон ${state.id}:`, error);
     } finally {
-      loading.delete(id);
-      loadChanges.delete(id);
+      state.loading = false;
+      state.changedDuringLoad.clear();
     }
   }
 
   function init() {
     document.querySelectorAll(".sub-accordion").forEach((accordion) => {
-      const id = accordion.id;
-      if (!id) return;
+      if (!accordion.id) return;
 
       const state = {
+        id: accordion.id,
+        offKey: utils.getOffStorageKey(accordion.id),
         items: [],
         offItems: [],
         loaded: false,
+        loading: false,
+        changedDuringLoad: new Set(),
+        saveQueue: Promise.resolve(),
         buttons: new Map(),
+        container: accordion.querySelector(".buttons-list"),
+        globalButton: accordion.querySelector(".global-toggle-btn"),
       };
 
-      states.set(id, state);
+      states.set(state.id, state);
       accordion.addEventListener("toggle", () => {
-        if (accordion.open) load(state, id);
+        if (accordion.open) load(state);
       });
-      accordion.querySelector(".global-toggle-btn")?.addEventListener("click", () => {
-        toggleAll(state, id);
-      });
+      state.globalButton?.addEventListener("click", () => toggleAll(state));
+      if (accordion.open) load(state);
     });
 
     storage.subscribe((changes) => {
-      states.forEach((state, id) => {
-        const offKey = utils.getOffStorageKey(id);
-        const itemsChange = changes[id];
-        const offChange = changes[offKey];
+      states.forEach((state) => {
+        const itemsChange = changes[state.id];
+        const offChange = changes[state.offKey];
 
         if (itemsChange) {
-          loadChanges.get(id)?.add(id);
+          if (state.loading) state.changedDuringLoad.add(state.id);
           const nextItems = normalize(itemsChange.newValue);
           if (!sameList(state.items, nextItems)) {
             state.items = nextItems;
-            if (state.loaded) render(state, id);
+            if (state.loaded) render(state);
           }
         }
 
         if (offChange) {
-          loadChanges.get(id)?.add(offKey);
+          if (state.loading) state.changedDuringLoad.add(state.offKey);
           const nextOff = normalize(offChange.newValue);
           if (!sameList(state.offItems, nextOff)) {
             state.offItems = nextOff;
-            if (state.loaded) updateUI(state, id);
+            if (state.loaded) updateUI(state);
           }
         }
       });
-    });
-
-    states.forEach((state, id) => {
-      if (getAccordion(id)?.open) load(state, id);
     });
 
     document.getElementById("print-pdf")?.addEventListener("click", (event) => {
