@@ -74,6 +74,7 @@
     [...new Set(state.items)].forEach((item) => {
       const button = document.createElement("button");
       button.type = "button";
+      button.className = "status-toggle";
       button.textContent = item;
       button.addEventListener("click", () => toggleItem(state, item));
       state.buttons.set(item, button);
