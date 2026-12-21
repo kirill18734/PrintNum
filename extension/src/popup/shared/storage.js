@@ -1,57 +1,56 @@
-// Назначение: единая работа popup с chrome.storage.local и синхронизация кэша.
+// Назначение: работа с локальным хранилищем popup и кэширование значений.
 (function () {
-  const cache = new Map();
+  // Локальный кэш уже загруженных данных.
+  const storageCache = {};
   const listeners = new Set();
 
+  // Синхронизация кэша и уведомление подписчиков об изменениях.
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "local") return;
 
-    Object.entries(changes).forEach(([key, change]) => {
-      if (change.newValue === undefined) cache.delete(key);
-      else cache.set(key, change.newValue);
-    });
+    for (const [key, { newValue }] of Object.entries(changes)) {
+      if (newValue === undefined) {
+        delete storageCache[key];
+      } else {
+        storageCache[key] = newValue;
+      }
+    }
 
     listeners.forEach((listener) => listener(changes));
   });
 
-  function get(keys) {
-    const requested = Array.isArray(keys) ? keys : [keys];
-    const missing = requested.filter((key) => !cache.has(key));
-
-    if (!missing.length) {
-      return Promise.resolve(
-        Object.fromEntries(requested.map((key) => [key, cache.get(key)])),
-      );
+  async function getLocal(key) {
+    // Если значение уже есть в кэше, возвращаем его без обращения к API.
+    if (Object.prototype.hasOwnProperty.call(storageCache, key)) {
+      return storageCache[key];
     }
 
-    return new Promise((resolve, reject) => {
-      chrome.storage.local.get(missing, (result) => {
-        if (chrome.runtime.lastError) {
-          reject(new Error(chrome.runtime.lastError.message));
-          return;
-        }
+    // Загружаем отсутствующее в кэше значение.
+    const result = await chrome.storage.local.get(key);
 
-        Object.entries(result).forEach(([key, value]) => cache.set(key, value));
-        resolve(
-          Object.fromEntries(
-            requested.map((key) => [key, cache.has(key) ? cache.get(key) : undefined]),
-          ),
-        );
-      });
-    });
+    if (Object.prototype.hasOwnProperty.call(result, key)) {
+      storageCache[key] = result[key];
+      return result[key];
+    }
+
+    return undefined;
+  }
+
+  async function setLocal(key, value) {
+    // Обновляем кэш до записи, чтобы следующие чтения сразу видели новое значение.
+    storageCache[key] = value;
+    await chrome.storage.local.set({ [key]: value });
+  }
+
+  // Совместимый с popup API: чтение одного или нескольких ключей.
+  async function get(keys) {
+    const requested = Array.isArray(keys) ? keys : [keys];
+    const values = await Promise.all(requested.map(async (key) => [key, await getLocal(key)]));
+    return Object.fromEntries(values);
   }
 
   function set(key, value) {
-    cache.set(key, value);
-    return new Promise((resolve, reject) => {
-      chrome.storage.local.set({ [key]: value }, () => {
-        if (chrome.runtime.lastError) {
-          reject(new Error(chrome.runtime.lastError.message));
-          return;
-        }
-        resolve();
-      });
-    });
+    return setLocal(key, value);
   }
 
   function subscribe(listener) {
