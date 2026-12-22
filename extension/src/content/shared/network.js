@@ -1,4 +1,4 @@
-// Public API for subscribing to network responses captured in the page world.
+// Назначение: подписка на сетевые ответы, полученные от перехватчика.
 (function () {
   const MESSAGE_TYPE = "PRINTNUM_NETWORK_RESPONSE";
   const listeners = new Set();

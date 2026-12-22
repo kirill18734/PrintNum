@@ -1,10 +1,8 @@
-// Forwards print requests from content scripts to the local Flask service.
+// Назначение: обработка сообщений расширения и передача запросов локальному сервису.
 const API_BASE = "http://127.0.0.1:5000";
-// Укажите часть URL или домен страниц, которые нужно перезапустить при установке
 const TARGET_DOMAIN = "turbo-pvz.ozon.ru";
 
 function sendRequest(endpoint, dict) {
-  // Безопасно соединяет хост и эндпоинт, убирая лишние слэши
   const url = new URL(endpoint, API_BASE).toString();
 
   return fetch(url, {
@@ -20,13 +18,10 @@ function sendRequest(endpoint, dict) {
     return { success: true };
   });
 }
-
-// Перезапуск целевых страниц при первой установке расширения
 chrome.runtime.onInstalled.addListener((details) => {
   if (details.reason === chrome.runtime.OnInstalledReason.INSTALL) {
     chrome.tabs.query({}, (tabs) => {
       tabs.forEach((tab) => {
-        // Проверяем наличие URL и совпадение с целевым доменом
         if (tab.url && tab.url.includes(TARGET_DOMAIN) && tab.id) {
           chrome.tabs.reload(tab.id);
         }

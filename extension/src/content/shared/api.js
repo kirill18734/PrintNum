@@ -1,4 +1,4 @@
-// Shared HTTP helpers for requests to the local service.
+// Назначение: общие функции HTTP-запросов к локальному сервису.
 (function () {
   const sendServer = {
     get: async (domain = window.PrintNum.config.API_BASE, endpoint = "") =>

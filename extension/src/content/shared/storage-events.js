@@ -1,4 +1,4 @@
-// Shares a single chrome.storage listener with registered local-storage handlers.
+// Назначение: единая подписка на изменения локального хранилища расширения.
 (function () {
   const storageListeners = [];
 
