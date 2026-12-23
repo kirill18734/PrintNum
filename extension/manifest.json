@@ -31,6 +31,7 @@
         "src/content/shared/network.js",
         "src/content/shared/keyboard.js",
         "src/content/shared/storage-events.js",
+        "src/content/shared/click.js",
         "src/content/index.js",
         "src/content/features/qr-codes/handler.js",
         "src/content/features/autoscripts/box.js",
