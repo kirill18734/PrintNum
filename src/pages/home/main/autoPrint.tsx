@@ -1,8 +1,8 @@
-import AutoPrintRules from "@/components/autoPrintRules";
+import AutoPrintRules from "@/components/AutoPrintRules";
 import PreviewPaper from "@/components/previewPaper";
 import SettingsPaper from "@/components/settingsPaper";
 import SettingsPrinter from "@/components/settingsPrinter";
-import { StatusCard } from "@/components/statusCard";
+import { StatusCard } from "@/components/StatusCard";
 import { useAppStore } from "@/services/store";
 import { useState } from "react";
 import type { PrinterPageProps } from "@/types/printer";
