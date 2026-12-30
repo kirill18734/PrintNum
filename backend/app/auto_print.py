@@ -280,11 +280,13 @@ def print_text(text, barcode=None, on_prepared=None, shelf_mode=False):
     with resource_session():
         font_name = get_configured_font_name(config.get("font"), "auto")
 
-    data = prepare_label_data(text, config, shelf_mode=shelf_mode)
+    data = None
+    if shelf_mode:
+        data = prepare_label_data(text, config, shelf_mode=True)
 
-    # Передаём UI преобразованный текст даже для исключённых заданий.
-    if on_prepared is not None:
-        on_prepared(data["main_text"])
+        # Передаём UI преобразованный текст даже для исключённых заданий.
+        if on_prepared is not None:
+            on_prepared(data["main_text"])
 
     excluded_rule = find_excluded_rule(
         text,
@@ -307,6 +309,12 @@ def print_text(text, barcode=None, on_prepared=None, shelf_mode=False):
     # Используем имя принтера из уже загруженного конфига.
     # Ошибки очистки очереди не должны блокировать отправку этикетки.
     clear_printer_queue(printer_name)
+
+    if data is None:
+        data = prepare_label_data(text, config)
+
+        if on_prepared is not None:
+            on_prepared(data["main_text"])
 
     # Шрифт уже загружен и выбран для этого задания до начала подготовки печати.
     with resource_session():
