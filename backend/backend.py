@@ -375,10 +375,10 @@ def print_number_route():
         return "OK"
 
     try:
-        # Показываем результат переименования только для заданий Ozon Полки.
+        # Для всех заданий /ozon-shelf показываем подготовленный текст.
+        is_shelf_request = request.path == "/ozon-shelf"
         on_prepared = None
-        shelf_type = text.partition("-")[0].strip().casefold()
-        if request.path == "/ozon-shelf" and shelf_type == "ozon полка":
+        if is_shelf_request:
             on_prepared = lambda rename_text: _set_print_job_status(
                 job,
                 "processing",
@@ -398,6 +398,7 @@ def print_number_route():
                 text,
                 barcode=barcode,
                 on_prepared=on_prepared,
+                shelf_mode=is_shelf_request,
             )
 
         _set_print_job_status(
