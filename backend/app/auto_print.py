@@ -12,7 +12,7 @@ from app.utils import clear_printer_queue, find_excluded_rule, calculate_dimensi
 from app.text_layout import find_max_fitting_font_height
 
 
-def prepare_label_data(text, config):
+def prepare_label_data(text, config, shelf_mode=False):
     """Подготавливает текст и параметры форматирования этикетки."""
     id_num = config.get("idNum", True)
     expand_value = config.get("expand", "")
@@ -32,7 +32,14 @@ def prepare_label_data(text, config):
     header_bold = False
     is_bold = bold
 
-    if raw_main.strip().casefold() == "ozon полка":
+    is_ozon_shelf = text.casefold().startswith("ozon полка")
+
+    if shelf_mode and not is_ozon_shelf:
+        # Для остальных запросов /ozon-shelf сохраняем исходный текст целиком.
+        main_text = f"П-{text}"
+
+    elif is_ozon_shelf and (shelf_mode or raw_main.strip().casefold() == "ozon полка"):
+        # Существующее преобразование Ozon Полка -1 -> П-1.
         main_text = f"П-{raw_header}"
 
     else:
@@ -261,7 +268,7 @@ def draw_data_matrix(hdc, value, sizes):
     # плюс небольшой промежуток, чтобы текст не пересекался с ним.
     return image_width + max(1, sizes["margin_x"] // 2)
 
-def print_text(text, barcode=None, on_prepared=None):
+def print_text(text, barcode=None, on_prepared=None, shelf_mode=False):
     """Главная функция автоматической печати.
 
     on_prepared вызывается после подготовки текста и до отправки этикетки на печать.
@@ -272,6 +279,14 @@ def print_text(text, barcode=None, on_prepared=None):
     # Это выполняется до подготовки и отправки задания в очередь печати.
     with resource_session():
         font_name = get_configured_font_name(config.get("font"), "auto")
+
+    data = None
+    if shelf_mode:
+        data = prepare_label_data(text, config, shelf_mode=True)
+
+        # Передаём UI преобразованный текст даже для исключённых заданий.
+        if on_prepared is not None:
+            on_prepared(data["main_text"])
 
     excluded_rule = find_excluded_rule(
         text,
@@ -295,11 +310,11 @@ def print_text(text, barcode=None, on_prepared=None):
     # Ошибки очистки очереди не должны блокировать отправку этикетки.
     clear_printer_queue(printer_name)
 
-    data = prepare_label_data(text, config)
+    if data is None:
+        data = prepare_label_data(text, config)
 
-    # Передаём UI преобразованный основной текст до начала печати.
-    if on_prepared is not None:
-        on_prepared(data["main_text"])
+        if on_prepared is not None:
+            on_prepared(data["main_text"])
 
     # Шрифт уже загружен и выбран для этого задания до начала подготовки печати.
     with resource_session():
