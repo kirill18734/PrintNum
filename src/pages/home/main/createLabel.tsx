@@ -237,15 +237,15 @@ export default function CreateLabel({
         return;
       }
 
-      const key = event.key.toLowerCase();
-
-      if (contentType === "text" && key === "b") {
+      // event.code identifies the physical key, so shortcuts also work
+      // when the active keyboard layout produces Cyrillic characters.
+      if (contentType === "text" && event.code === "KeyB") {
         event.preventDefault();
         setSetting("bold_manual", !bold_manual);
-      } else if (contentType === "text" && key === "u") {
+      } else if (contentType === "text" && event.code === "KeyU") {
         event.preventDefault();
         setSetting("endLine_manual", !endLine_manual);
-      } else if (contentType !== "text" && key === "t") {
+      } else if (contentType !== "text" && event.code === "KeyT") {
         event.preventDefault();
         setSetting("showCodeText", !showCodeText);
       }
