@@ -300,30 +300,38 @@ export default function SettingsCreatePaper({
                 variant={bold ? "default" : "outline"}
                 aria-pressed={bold}
                 onClick={() => setBold(!bold)}
-                className="h-7 shrink-0 gap-1.5 px-2 text-[11px]"
+                className="h-7 min-[480px]:h-11 shrink-0 gap-1.5 px-2 text-[11px]"
               >
                 <span className="flex items-center gap-1.5">
                   <Bold className="size-3.5 shrink-0" />
                   <span className="flex flex-col items-center leading-none">
                     <span className="hidden min-[480px]:inline">Жирный</span>
-                    <KbdGroup className="hidden min-[480px]:inline-flex items-center gap-0.5">
-                  <Kbd className="inline-flex h-[11px] min-w-0 items-center justify-center rounded-[2px] border border-white/25 border-b-[1.5px] bg-white/[0.16] px-1 font-sans text-[8px] font-medium leading-none text-current dark:border-black/20 dark:bg-black/[0.09]">Ctrl</Kbd>
-                  <span className="text-[8px] font-medium opacity-70">+</span>
-                  <Kbd className="inline-flex h-[11px] min-w-0 items-center justify-center rounded-[2px] border border-white/25 border-b-[1.5px] bg-white/[0.16] px-1 font-sans text-[8px] font-medium leading-none text-current dark:border-black/20 dark:bg-black/[0.09]">B</Kbd>
-                </KbdGroup>
+                    <KbdGroup className="hidden min-[480px]:inline-flex items-center gap-1">
+                      <Kbd className="inline-flex h-[18px] items-center justify-center rounded-[3px] border border-white/25 border-b-[1.5px] bg-white/[0.16] px-1.5 font-sans text-[10px] font-medium leading-none text-current dark:border-black/20 dark:bg-black/[0.09]">
+                        Ctrl
+                      </Kbd>
+                      <span className="text-[10px] font-medium opacity-70">+</span>
+                      <Kbd className="inline-flex h-[18px] items-center justify-center rounded-[3px] border border-white/25 border-b-[1.5px] bg-white/[0.16] px-1.5 font-sans text-[10px] font-medium leading-none text-current dark:border-black/20 dark:bg-black/[0.09]">
+                        B
+                      </Kbd>
+                    </KbdGroup>
                   </span>
                 </span>
               </Button>
-              <Button type="button" size="sm" variant={underline ? "default" : "outline"} aria-pressed={underline} onClick={() => setUnderline(!underline)} className="h-7 shrink-0 gap-1.5 px-2 text-[11px]">
+              <Button type="button" size="sm" variant={underline ? "default" : "outline"} aria-pressed={underline} onClick={() => setUnderline(!underline)} className="h-7 min-[480px]:h-11 shrink-0 gap-1.5 px-2 text-[11px]">
                 <span className="flex items-center gap-1.5">
                   <Underline className="size-3.5 shrink-0" />
                   <span className="flex flex-col items-center leading-none">
                     <span className="hidden min-[480px]:inline">Подчёркивание</span>
-                    <KbdGroup className="hidden min-[480px]:inline-flex items-center gap-0.5">
-                  <Kbd className="inline-flex h-[11px] min-w-0 items-center justify-center rounded-[2px] border border-white/25 border-b-[1.5px] bg-white/[0.16] px-1 font-sans text-[8px] font-medium leading-none text-current dark:border-black/20 dark:bg-black/[0.09]">Ctrl</Kbd>
-                  <span className="text-[8px] font-medium opacity-70">+</span>
-                  <Kbd className="inline-flex h-[11px] min-w-0 items-center justify-center rounded-[2px] border border-white/25 border-b-[1.5px] bg-white/[0.16] px-1 font-sans text-[8px] font-medium leading-none text-current dark:border-black/20 dark:bg-black/[0.09]">U</Kbd>
-                </KbdGroup>
+                    <KbdGroup className="hidden min-[480px]:inline-flex items-center gap-1">
+                      <Kbd className="inline-flex h-[18px] items-center justify-center rounded-[3px] border border-white/25 border-b-[1.5px] bg-white/[0.16] px-1.5 font-sans text-[10px] font-medium leading-none text-current dark:border-black/20 dark:bg-black/[0.09]">
+                        Ctrl
+                      </Kbd>
+                      <span className="text-[10px] font-medium opacity-70">+</span>
+                      <Kbd className="inline-flex h-[18px] items-center justify-center rounded-[3px] border border-white/25 border-b-[1.5px] bg-white/[0.16] px-1.5 font-sans text-[10px] font-medium leading-none text-current dark:border-black/20 dark:bg-black/[0.09]">
+                        U
+                      </Kbd>
+                    </KbdGroup>
                   </span>
                 </span>
               </Button>
@@ -337,17 +345,21 @@ export default function SettingsCreatePaper({
                 variant={showCodeText ? "default" : "outline"}
                 aria-pressed={showCodeText}
                 onClick={() => setShowCodeText(!showCodeText)}
-                className="h-7 shrink-0 gap-1.5 px-2 text-[11px]"
+                className="h-7 min-[480px]:h-11 shrink-0 gap-1.5 px-2 text-[11px]"
               >
                 <span className="flex items-center gap-1.5">
                   <Type className="size-3.5 shrink-0" />
                   <span className="flex flex-col items-center leading-none">
                     <span className="hidden min-[480px]:inline">Текст под кодом</span>
-                    <KbdGroup className="hidden min-[480px]:inline-flex items-center gap-0.5">
-                  <Kbd className="inline-flex h-[11px] min-w-0 items-center justify-center rounded-[2px] border border-white/25 border-b-[1.5px] bg-white/[0.16] px-1 font-sans text-[8px] font-medium leading-none text-current dark:border-black/20 dark:bg-black/[0.09]">Ctrl</Kbd>
-                  <span className="text-[8px] font-medium opacity-70">+</span>
-                  <Kbd className="inline-flex h-[11px] min-w-0 items-center justify-center rounded-[2px] border border-white/25 border-b-[1.5px] bg-white/[0.16] px-1 font-sans text-[8px] font-medium leading-none text-current dark:border-black/20 dark:bg-black/[0.09]">T</Kbd>
-                </KbdGroup>
+                    <KbdGroup className="hidden min-[480px]:inline-flex items-center gap-1">
+                      <Kbd className="inline-flex h-[18px] items-center justify-center rounded-[3px] border border-white/25 border-b-[1.5px] bg-white/[0.16] px-1.5 font-sans text-[10px] font-medium leading-none text-current dark:border-black/20 dark:bg-black/[0.09]">
+                        Ctrl
+                      </Kbd>
+                      <span className="text-[10px] font-medium opacity-70">+</span>
+                      <Kbd className="inline-flex h-[18px] items-center justify-center rounded-[3px] border border-white/25 border-b-[1.5px] bg-white/[0.16] px-1.5 font-sans text-[10px] font-medium leading-none text-current dark:border-black/20 dark:bg-black/[0.09]">
+                        T
+                      </Kbd>
+                    </KbdGroup>
                   </span>
                 </span>
               </Button>
