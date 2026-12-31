@@ -1,10 +1,10 @@
 {
-  "version": "2.0.8",
+  "version": "2.0.9",
   "note": "current version",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSV1JORHJSeldYUVZlUmZzNmVobzIzczRoWGUxQWkrWW5wdUhjMGRMS1FaZ0dQVVg3VldmalB0RVRXaG85NXhnZi9Xc3gyQ0x4cDl3d0JLNThIZ1hZaCt6T0YxeVlONndnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NjYwODQ4CWZpbGU6UHJpbnROdW1fMi4wLjhfeDY0LXNldHVwLmV4ZQovTnhDckNZQ1FMWldFWmJzZDFhVWdiRDVMSGZpdUVNaXVOcmVyVGFDdG1LblZzWXFJb1ViUjFSMGVkK2taTm9xc2Mvc1Z2K1ZUbnIrc3hBR25vREJCQT09Cg==",
-      "url": "https://github.com/kirill18734/PrintNum/releases/download/v2.0.8/PrintNum_2.0.8_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSV1JORHJSeldYUVc5aWtaWGp2U1ZaL01hNXk5NHFaSlQyT2NqcjduaVRqb01SWXRieGNsNzl5WWFzYnhrcHppQ2dpdHFJMmhKUml0Sk0vWWpVT013aHBKdWJPRy9uRXdJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Njc3ODcxCWZpbGU6UHJpbnROdW1fMi4wLjlfeDY0LXNldHVwLmV4ZQowdkpEeTNubDFOaklOZXBzeis4YWRKa3VPN1U3bk1ubUtsUVRpOTAxcGN4TFYzQlJBZkFuNk9iOHNheEw1WndwckdnblJWYzJyMnl5TEVJN05RY0dEUT09Cg==",
+      "url": "https://github.com/kirill18734/PrintNum/releases/download/v2.0.9/PrintNum_2.0.9_x64-setup.exe"
     }
   }
 }
