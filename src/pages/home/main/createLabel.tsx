@@ -226,6 +226,36 @@ export default function CreateLabel({
     (!currentScenario.isStopButton && !hasPrintContent);
 
   useEffect(() => {
+    const handleFormatShortcut = (event: KeyboardEvent) => {
+      if (
+        !event.ctrlKey ||
+        event.altKey ||
+        event.shiftKey ||
+        event.metaKey ||
+        event.repeat
+      ) {
+        return;
+      }
+
+      const key = event.key.toLowerCase();
+
+      if (contentType === "text" && key === "b") {
+        event.preventDefault();
+        setSetting("bold_manual", !bold_manual);
+      } else if (contentType === "text" && key === "u") {
+        event.preventDefault();
+        setSetting("endLine_manual", !endLine_manual);
+      } else if (contentType !== "text" && key === "t") {
+        event.preventDefault();
+        setSetting("showCodeText", !showCodeText);
+      }
+    };
+
+    window.addEventListener("keydown", handleFormatShortcut);
+    return () => window.removeEventListener("keydown", handleFormatShortcut);
+  }, [contentType, bold_manual, endLine_manual, showCodeText, setSetting]);
+
+  useEffect(() => {
     const handlePrintShortcut = (event: KeyboardEvent) => {
       if (
         !event.ctrlKey ||
