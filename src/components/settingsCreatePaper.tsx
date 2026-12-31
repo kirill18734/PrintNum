@@ -12,6 +12,7 @@ import { Input } from "./ui/input";
 import { LineNumberedTextarea } from "./ui/line-numbered-textarea";
 import { Label } from "./ui/label";
 import { Button } from "@/components/ui/button";
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import Font from "./font";
 import Background from "./background";
 import type {
@@ -301,10 +302,31 @@ export default function SettingsCreatePaper({
                 onClick={() => setBold(!bold)}
                 className="h-7 shrink-0 gap-1.5 px-2 text-[11px]"
               >
-                <Bold className="size-3.5 shrink-0" />
-                <span className="hidden min-[480px]:inline">Жирный</span>
+                <span className="flex items-center gap-1.5">
+                  <Bold className="size-3.5 shrink-0" />
+                  <span className="flex flex-col items-center leading-none">
+                    <span className="hidden min-[480px]:inline">Жирный</span>
+                    <KbdGroup className="hidden min-[480px]:inline-flex items-center gap-0.5">
+                  <Kbd className="inline-flex h-[11px] min-w-0 items-center justify-center rounded-[2px] border border-white/25 border-b-[1.5px] bg-white/[0.16] px-1 font-sans text-[8px] font-medium leading-none text-current dark:border-black/20 dark:bg-black/[0.09]">Ctrl</Kbd>
+                  <span className="text-[8px] font-medium opacity-70">+</span>
+                  <Kbd className="inline-flex h-[11px] min-w-0 items-center justify-center rounded-[2px] border border-white/25 border-b-[1.5px] bg-white/[0.16] px-1 font-sans text-[8px] font-medium leading-none text-current dark:border-black/20 dark:bg-black/[0.09]">B</Kbd>
+                </KbdGroup>
+                  </span>
+                </span>
               </Button>
-              <Button type="button" size="sm" variant={underline ? "default" : "outline"} aria-pressed={underline} onClick={() => setUnderline(!underline)} className="h-7 shrink-0 gap-1.5 px-2 text-[11px]"><Underline className="size-3.5 shrink-0" /><span className="hidden min-[480px]:inline">Подчёркивание</span></Button>
+              <Button type="button" size="sm" variant={underline ? "default" : "outline"} aria-pressed={underline} onClick={() => setUnderline(!underline)} className="h-7 shrink-0 gap-1.5 px-2 text-[11px]">
+                <span className="flex items-center gap-1.5">
+                  <Underline className="size-3.5 shrink-0" />
+                  <span className="flex flex-col items-center leading-none">
+                    <span className="hidden min-[480px]:inline">Подчёркивание</span>
+                    <KbdGroup className="hidden min-[480px]:inline-flex items-center gap-0.5">
+                  <Kbd className="inline-flex h-[11px] min-w-0 items-center justify-center rounded-[2px] border border-white/25 border-b-[1.5px] bg-white/[0.16] px-1 font-sans text-[8px] font-medium leading-none text-current dark:border-black/20 dark:bg-black/[0.09]">Ctrl</Kbd>
+                  <span className="text-[8px] font-medium opacity-70">+</span>
+                  <Kbd className="inline-flex h-[11px] min-w-0 items-center justify-center rounded-[2px] border border-white/25 border-b-[1.5px] bg-white/[0.16] px-1 font-sans text-[8px] font-medium leading-none text-current dark:border-black/20 dark:bg-black/[0.09]">U</Kbd>
+                </KbdGroup>
+                  </span>
+                </span>
+              </Button>
 
             </div>
           ) : (
@@ -317,9 +339,16 @@ export default function SettingsCreatePaper({
                 onClick={() => setShowCodeText(!showCodeText)}
                 className="h-7 shrink-0 gap-1.5 px-2 text-[11px]"
               >
-                <Type className="size-3.5 shrink-0" />
-                <span className="hidden min-[480px]:inline">
-                  Текст под кодом
+                <span className="flex items-center gap-1.5">
+                  <Type className="size-3.5 shrink-0" />
+                  <span className="flex flex-col items-center leading-none">
+                    <span className="hidden min-[480px]:inline">Текст под кодом</span>
+                    <KbdGroup className="hidden min-[480px]:inline-flex items-center gap-0.5">
+                  <Kbd className="inline-flex h-[11px] min-w-0 items-center justify-center rounded-[2px] border border-white/25 border-b-[1.5px] bg-white/[0.16] px-1 font-sans text-[8px] font-medium leading-none text-current dark:border-black/20 dark:bg-black/[0.09]">Ctrl</Kbd>
+                  <span className="text-[8px] font-medium opacity-70">+</span>
+                  <Kbd className="inline-flex h-[11px] min-w-0 items-center justify-center rounded-[2px] border border-white/25 border-b-[1.5px] bg-white/[0.16] px-1 font-sans text-[8px] font-medium leading-none text-current dark:border-black/20 dark:bg-black/[0.09]">T</Kbd>
+                </KbdGroup>
+                  </span>
                 </span>
               </Button>
             </div>
